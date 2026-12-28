@@ -1,6 +1,6 @@
 # Custom project ignores
-agent.md
-AGENT.md
+agents.md
+AGENTS.md
 
 # Visual Studio & IDE files
 .vs/
