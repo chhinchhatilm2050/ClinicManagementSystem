@@ -1,0 +1,127 @@
+@model ClinicManagementSystem.Models.LoginViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Login";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Clinic Management</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+</head>
+<body class="login-page">
+    <div class="login-wrapper">
+        <div class="login-card">
+            <section class="login-form-panel">
+                <div class="login-form-inner">
+                    <div class="login-brand">
+                        <img src="~/images/logo.svg" alt="Clinic Management" class="brand-icon" />
+                        <span>
+                            <span class="brand-text d-block">Clinic Management</span>
+                            <span class="brand-sub d-block">Staff Portal</span>
+                        </span>
+                    </div>
+
+                    <div class="login-form-head">
+                        <div class="page-pretitle">Staff Sign In</div>
+                        <h2 class="page-title">Welcome back</h2>
+                        <p class="page-subtitle">Enter your clinic credentials to continue to the dashboard.</p>
+                    </div>
+
+                    <form asp-area="" asp-controller="Auth" asp-action="Login" method="post">
+                        <input type="hidden" asp-for="ReturnUrl" />
+                        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="UsernameOrEmail" class="form-label"></label>
+                            <div class="input-icon-group">
+                                <i class="bi bi-person"></i>
+                                <input asp-for="UsernameOrEmail" class="form-control" placeholder="Username or email" autocomplete="username" autofocus />
+                            </div>
+                            <span asp-validation-for="UsernameOrEmail" class="field-validation-error"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Password" class="form-label"></label>
+                            <div class="input-icon-group input-icon-group-action">
+                                <i class="bi bi-lock"></i>
+                                <input asp-for="Password" class="form-control" placeholder="Your password" autocomplete="current-password" />
+                                <button type="button" class="password-toggle" data-password-toggle aria-label="Show password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Password" class="field-validation-error"></span>
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-between mb-4">
+                            <div class="form-check mb-0">
+                                <input asp-for="RememberMe" class="form-check-input" />
+                                <label asp-for="RememberMe" class="form-check-label"></label>
+                            </div>
+                            <span class="login-secure-note"><i class="bi bi-shield-check"></i> Secure access</span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary login-submit">
+                            <span>Sign in</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </button>
+                    </form>
+
+                    <p class="login-help">
+                        <i class="bi bi-info-circle"></i>
+                        Need an account or access help? Contact your clinic administrator.
+                    </p>
+                </div>
+            </section>
+
+            <section class="login-intro">
+                <div class="login-illustration-wrap">
+                    <img src="~/images/Hospital%20building-rafiki.svg" alt="Clinic building illustration" class="login-illustration" />
+                </div>
+
+                <div class="login-intro-body">
+                    <span class="login-eyebrow"><i class="bi bi-heart-pulse-fill"></i> All-in-one clinic workspace</span>
+                    <h1>Care, organized in one place.</h1>
+                    <p>Manage patients, appointments, pharmacy inventory, consultations, and invoices from a single secure staff portal.</p>
+
+                    <div class="login-feature-pills">
+                        <span><i class="bi bi-people"></i> Patients</span>
+                        <span><i class="bi bi-calendar-check"></i> Appointments</span>
+                        <span><i class="bi bi-capsule"></i> Pharmacy</span>
+                        <span><i class="bi bi-receipt"></i> Billing</span>
+                    </div>
+                </div>
+
+                <div class="login-intro-footer">
+                    <i class="bi bi-shield-lock"></i>
+                    <span>Authorized clinic staff only · Encrypted session access</span>
+                </div>
+            </section>
+        </div>
+
+        <p class="login-copyright">&copy; @DateTime.Now.Year Clinic Management System · Built for everyday clinic workflows</p>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelectorAll('[data-password-toggle]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var input = button.parentElement.querySelector('input');
+                var icon = button.querySelector('i');
+                var show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                icon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+                button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+            });
+        });
+    </script>
+</body>
+</html>

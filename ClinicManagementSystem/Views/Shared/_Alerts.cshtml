@@ -1,0 +1,21 @@
+@{
+    var alertTypes = new (string Key, string CssClass, string Icon)[]
+    {
+        ("Success", "alert-success", "bi-check-circle-fill"),
+        ("Error", "alert-danger", "bi-exclamation-octagon-fill"),
+        ("Warning", "alert-warning", "bi-exclamation-triangle-fill"),
+        ("Info", "alert-info", "bi-info-circle-fill")
+    };
+}
+
+@foreach (var alert in alertTypes)
+{
+    if (TempData[alert.Key] is string message && !string.IsNullOrWhiteSpace(message))
+    {
+        <div class="alert @alert.CssClass alert-dismissible fade show app-alert" role="alert">
+            <i class="bi @alert.Icon"></i>
+            <span>@message</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+}

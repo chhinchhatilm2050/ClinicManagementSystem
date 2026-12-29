@@ -1,0 +1,79 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Home";
+
+    string NavClass(string controller) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) ? "nav-link active" : "nav-link";
+
+    string? AriaCurrent(string controller) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+}
+<aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="appSidebar" aria-labelledby="appSidebarLabel">
+    <div class="offcanvas-header d-lg-none">
+        <div class="sidebar-brand" id="appSidebarLabel">
+            <img src="~/images/logo.svg" alt="" class="brand-icon" />
+            <span>
+                <span class="brand-text d-block">Clinic Management</span>
+                <span class="brand-sub d-block">Admin Panel</span>
+            </span>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Close"></button>
+    </div>
+
+    <div class="sidebar-brand d-none d-lg-flex">
+        <img src="~/images/logo.svg" alt="" class="brand-icon" />
+        <span>
+            <span class="brand-text d-block">Clinic Management</span>
+            <span class="brand-sub d-block">Admin Panel</span>
+        </span>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Main navigation">
+        <div class="sidebar-section">
+            <div class="sidebar-heading">Overview</div>
+            <a class="@NavClass("Home")" asp-area="" asp-controller="Home" asp-action="Index" aria-current="@AriaCurrent("Home")">
+                <i class="bi bi-grid-1x2"></i>
+                <span>Dashboard</span>
+            </a>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-heading">Front Desk</div>
+            <a class="@NavClass("Patient")" asp-area="" asp-controller="Patient" asp-action="Index" aria-current="@AriaCurrent("Patient")">
+                <i class="bi bi-people"></i>
+                <span>Patients</span>
+            </a>
+            <a class="@NavClass("Doctor")" asp-area="" asp-controller="Doctor" asp-action="Index" aria-current="@AriaCurrent("Doctor")">
+                <i class="bi bi-person-badge"></i>
+                <span>Doctors</span>
+            </a>
+            <a class="@NavClass("Appointment")" asp-area="" asp-controller="Appointment" asp-action="Index" aria-current="@AriaCurrent("Appointment")">
+                <i class="bi bi-calendar-check"></i>
+                <span>Appointments</span>
+            </a>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-heading">Pharmacy</div>
+            <a class="@NavClass("MedicineCategory")" asp-area="" asp-controller="MedicineCategory" asp-action="Index" aria-current="@AriaCurrent("MedicineCategory")">
+                <i class="bi bi-tags"></i>
+                <span>Medicine Categories</span>
+            </a>
+            <a class="@NavClass("Medicine")" asp-area="" asp-controller="Medicine" asp-action="Index" aria-current="@AriaCurrent("Medicine")">
+                <i class="bi bi-capsule"></i>
+                <span>Medicines</span>
+            </a>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-heading">Billing</div>
+            <a class="@NavClass("MedicalRecord")" asp-area="" asp-controller="MedicalRecord" asp-action="Index" aria-current="@AriaCurrent("MedicalRecord")">
+                <i class="bi bi-journal-medical"></i>
+                <span>Medical Records</span>
+            </a>
+            <a class="@NavClass("Invoice")" asp-area="" asp-controller="Invoice" asp-action="Index" aria-current="@AriaCurrent("Invoice")">
+                <i class="bi bi-receipt"></i>
+                <span>Invoices</span>
+            </a>
+        </div>
+    </nav>
+</aside>
