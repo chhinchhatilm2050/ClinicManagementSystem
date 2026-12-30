@@ -1,5 +1,9 @@
+@using System.Security.Claims
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Home";
+    var isAuthenticated = User?.Identity?.IsAuthenticated == true;
+    var displayName = isAuthenticated ? (User!.Identity!.Name ?? "Staff") : "Guest";
+    var role = isAuthenticated ? (User!.FindFirst(ClaimTypes.Role)?.Value ?? "Staff") : "Not signed in";
 
     string NavClass(string controller) =>
         string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) ? "nav-link active" : "nav-link";
@@ -21,7 +25,7 @@
 
     <div class="sidebar-brand d-none d-lg-flex">
         <img src="~/images/logo.svg" alt="" class="brand-icon" />
-        <span>
+        <span class="sidebar-brand-text">
             <span class="brand-text d-block">Clinic Management</span>
             <span class="brand-sub d-block">Admin Panel</span>
         </span>
@@ -30,7 +34,7 @@
     <nav class="sidebar-nav" aria-label="Main navigation">
         <div class="sidebar-section">
             <div class="sidebar-heading">Overview</div>
-            <a class="@NavClass("Home")" asp-area="" asp-controller="Home" asp-action="Index" aria-current="@AriaCurrent("Home")">
+            <a class="@NavClass("Home")" asp-area="" asp-controller="Home" asp-action="Index" aria-current="@AriaCurrent("Home")" title="Dashboard">
                 <i class="bi bi-grid-1x2"></i>
                 <span>Dashboard</span>
             </a>
@@ -38,15 +42,15 @@
 
         <div class="sidebar-section">
             <div class="sidebar-heading">Front Desk</div>
-            <a class="@NavClass("Patient")" asp-area="" asp-controller="Patient" asp-action="Index" aria-current="@AriaCurrent("Patient")">
+            <a class="@NavClass("Patient")" asp-area="" asp-controller="Patient" asp-action="Index" aria-current="@AriaCurrent("Patient")" title="Patients">
                 <i class="bi bi-people"></i>
                 <span>Patients</span>
             </a>
-            <a class="@NavClass("Doctor")" asp-area="" asp-controller="Doctor" asp-action="Index" aria-current="@AriaCurrent("Doctor")">
+            <a class="@NavClass("Doctor")" asp-area="" asp-controller="Doctor" asp-action="Index" aria-current="@AriaCurrent("Doctor")" title="Doctors">
                 <i class="bi bi-person-badge"></i>
                 <span>Doctors</span>
             </a>
-            <a class="@NavClass("Appointment")" asp-area="" asp-controller="Appointment" asp-action="Index" aria-current="@AriaCurrent("Appointment")">
+            <a class="@NavClass("Appointment")" asp-area="" asp-controller="Appointment" asp-action="Index" aria-current="@AriaCurrent("Appointment")" title="Appointments">
                 <i class="bi bi-calendar-check"></i>
                 <span>Appointments</span>
             </a>
@@ -54,11 +58,11 @@
 
         <div class="sidebar-section">
             <div class="sidebar-heading">Pharmacy</div>
-            <a class="@NavClass("MedicineCategory")" asp-area="" asp-controller="MedicineCategory" asp-action="Index" aria-current="@AriaCurrent("MedicineCategory")">
+            <a class="@NavClass("MedicineCategory")" asp-area="" asp-controller="MedicineCategory" asp-action="Index" aria-current="@AriaCurrent("MedicineCategory")" title="Medicine Categories">
                 <i class="bi bi-tags"></i>
                 <span>Medicine Categories</span>
             </a>
-            <a class="@NavClass("Medicine")" asp-area="" asp-controller="Medicine" asp-action="Index" aria-current="@AriaCurrent("Medicine")">
+            <a class="@NavClass("Medicine")" asp-area="" asp-controller="Medicine" asp-action="Index" aria-current="@AriaCurrent("Medicine")" title="Medicines">
                 <i class="bi bi-capsule"></i>
                 <span>Medicines</span>
             </a>
@@ -66,14 +70,40 @@
 
         <div class="sidebar-section">
             <div class="sidebar-heading">Billing</div>
-            <a class="@NavClass("MedicalRecord")" asp-area="" asp-controller="MedicalRecord" asp-action="Index" aria-current="@AriaCurrent("MedicalRecord")">
+            <a class="@NavClass("MedicalRecord")" asp-area="" asp-controller="MedicalRecord" asp-action="Index" aria-current="@AriaCurrent("MedicalRecord")" title="Medical Records">
                 <i class="bi bi-journal-medical"></i>
                 <span>Medical Records</span>
             </a>
-            <a class="@NavClass("Invoice")" asp-area="" asp-controller="Invoice" asp-action="Index" aria-current="@AriaCurrent("Invoice")">
+            <a class="@NavClass("Invoice")" asp-area="" asp-controller="Invoice" asp-action="Index" aria-current="@AriaCurrent("Invoice")" title="Invoices">
                 <i class="bi bi-receipt"></i>
                 <span>Invoices</span>
             </a>
         </div>
     </nav>
+
+    <div class="sidebar-footer">
+        @if (isAuthenticated)
+        {
+            <div class="sidebar-account" title="@displayName - @role">
+                <span class="user-avatar"><i class="bi bi-person"></i></span>
+                <span class="sidebar-account-meta">
+                    <span class="user-name d-block">@displayName</span>
+                    <span class="user-role d-block">@role</span>
+                </span>
+            </div>
+            <form method="post" asp-area="" asp-controller="Auth" asp-action="Logout" class="sidebar-logout-form">
+                <button type="submit" class="btn btn-sm btn-outline-secondary sidebar-logout-btn" title="Logout">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span class="sidebar-logout-label">Logout</span>
+                </button>
+            </form>
+        }
+        else
+        {
+            <a class="btn btn-sm btn-primary sidebar-logout-btn" asp-area="" asp-controller="Auth" asp-action="Login" title="Login">
+                <i class="bi bi-box-arrow-in-right"></i>
+                <span class="sidebar-logout-label">Login</span>
+            </a>
+        }
+    </div>
 </aside>

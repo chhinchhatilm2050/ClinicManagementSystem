@@ -1,0 +1,38 @@
+@model AppointmentViewModel
+@{
+    ViewData["Title"] = "New Appointment";
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-pretitle">Front Desk</div>
+        <h1 class="page-title">New Appointment</h1>
+        <p class="page-subtitle">Choose a patient, doctor, and visit time.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back to Appointments
+        </a>
+    </div>
+</div>
+
+<form asp-action="Create" method="post" data-submit-once="true">
+    <partial name="_AppointmentForm" model="Model" />
+
+    <div class="form-actions">
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Cancel</a>
+        <button type="submit" class="btn btn-sm btn-primary">
+            <i class="bi bi-check2"></i>
+            Schedule Appointment
+        </button>
+    </div>
+</form>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/appointment.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

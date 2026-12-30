@@ -1,0 +1,243 @@
+/* Patient pages */
+
+/* Toolbars & search */
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.search-box {
+  position: relative;
+  flex: 1 1 240px;
+  max-width: 340px;
+}
+
+.search-box > i {
+  position: absolute;
+  left: 0.8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a1b1;
+  font-size: 0.9rem;
+  pointer-events: none;
+}
+
+.search-box .form-control {
+  height: 38px;
+  padding-left: 2.15rem;
+  border-color: #e3e7ec;
+  border-radius: 9px;
+  background: #fafbfc;
+}
+
+.search-box .form-control:focus {
+  background: #fff;
+}
+
+.result-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: #f1f4f8;
+  color: #5a6b7d;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+/* Person cells & avatars */
+.person-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.avatar-circle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.avatar-circle i {
+  font-size: 1.05rem;
+}
+
+.avatar-circle-lg {
+  flex-basis: 56px;
+  width: 56px;
+  height: 56px;
+}
+
+.avatar-circle-lg i {
+  font-size: 1.5rem;
+}
+
+.person-name {
+  font-weight: 600;
+  color: var(--app-text);
+  line-height: 1.25;
+}
+
+.person-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.15rem;
+  color: var(--app-muted);
+  font-size: 0.78rem;
+}
+
+/* Table actions */
+.table-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.btn-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+}
+
+/* Chips */
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  background: #f1f4f8;
+  color: #425466;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.chip-allergy {
+  background: #fff4e5;
+  color: #b25e09;
+}
+
+.chip-muted {
+  background: #f1f4f8;
+  color: var(--app-muted);
+}
+
+/* Card header icon tiles */
+.icon-tile {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 0.9rem;
+}
+
+/* Patient hero */
+.patient-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.patient-hero-main {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.patient-detail-illustration {
+  display: block;
+  width: 100%;
+  max-width: 330px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.info-callout {
+  display: flex;
+  gap: 0.55rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 10px;
+  background: var(--app-primary-soft);
+  color: #164a87;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.info-callout i {
+  margin-top: 0.1rem;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+/* Detail rows */
+.detail-row {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--app-border-soft);
+}
+
+.detail-row:first-child {
+  padding-top: 0;
+}
+
+.detail-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.detail-label {
+  color: var(--app-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 575.98px) {
+  .detail-row {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+}

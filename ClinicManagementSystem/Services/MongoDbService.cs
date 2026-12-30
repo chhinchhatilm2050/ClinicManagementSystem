@@ -18,7 +18,7 @@ namespace ClinicManagementSystem.Services
         {
             var config = settings.Value;
             Client = new MongoClient(config.ConnectionString);
-            Database = Client.GetDatabase(config.DatabaseName);
+            Database = Client.GetDatabase(config.DatabaseName); 
         }
 
         public IMongoCollection<T> GetCollection<T>(string collectionName)

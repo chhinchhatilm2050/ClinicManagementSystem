@@ -1,0 +1,144 @@
+@model List<Patient>
+@{
+    ViewData["Title"] = "Patients";
+    var search = ViewData["Search"] as string;
+    var hasSearch = !string.IsNullOrWhiteSpace(search);
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-pretitle">Front Desk</div>
+        <h1 class="page-title">Patients</h1>
+        <p class="page-subtitle">Search, register, and maintain patient records.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Create" class="btn btn-sm btn-primary">
+            <i class="bi bi-person-plus"></i>
+            New Patient
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    @if (Model.Count == 0 && !hasSearch)
+    {
+        <div class="empty-state">
+            <i class="bi bi-people"></i>
+            <div class="fw-semibold mb-1">No patients yet</div>
+            <p class="mb-3">Add your first patient to get started with appointments and consultations.</p>
+            <a asp-action="Create" class="btn btn-sm btn-primary">
+                <i class="bi bi-person-plus"></i>
+                New Patient
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="card-header table-toolbar">
+            <form asp-action="Index" method="get" class="d-flex flex-wrap align-items-center gap-2 flex-grow-1" role="search">
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input name="search" class="form-control" placeholder="Search by name or phone..." aria-label="Search patients" autocomplete="off" />
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary">
+                    <i class="bi bi-search"></i>
+                    Search
+                </button>
+            </form>
+            <span class="result-count">
+                <i class="bi bi-people"></i>
+                <span id="patientCount">@Model.Count @(Model.Count == 1 ? "patient" : "patients")</span>
+            </span>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="empty-state">
+                <i class="bi bi-search"></i>
+                <div class="fw-semibold mb-1">No matching patients</div>
+                <p class="mb-0">No patients match "<strong>@search</strong>". Try another name or phone number.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover" id="patientTable">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Gender</th>
+                            <th class="text-end">Age</th>
+                            <th>Blood Type</th>
+                            <th>Allergies</th>
+                            <th>Registered</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var patient in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="person-cell">
+                                        <span class="avatar-circle"><i class="bi bi-person"></i></span>
+                                        <div class="min-w-0">
+                                            <div class="person-name">@patient.FullName</div>
+                                            <div class="person-meta">
+                                                <i class="bi bi-telephone"></i>
+                                                <span>@patient.Phone</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@patient.Gender</td>
+                                <td class="text-end">@patient.Age</td>
+                                <td>
+                                    <span class="badge @(patient.BloodType == "Unknown" ? "badge-neutral" : "badge-info")">@patient.BloodType</span>
+                                </td>
+                                <td>
+                                    @if (patient.Allergies is { Count: > 0 })
+                                    {
+                                        <div class="chip-list">
+                                            @for (var i = 0; i < Math.Min(2, patient.Allergies.Count); i++)
+                                            {
+                                                <span class="chip chip-allergy">@patient.Allergies[i]</span>
+                                            }
+                                            @if (patient.Allergies.Count > 2)
+                                            {
+                                                <span class="chip chip-muted">+@(patient.Allergies.Count - 2)</span>
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">None</span>
+                                    }
+                                </td>
+                                <td class="text-muted small">@patient.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                                <td class="text-end">
+                                    <div class="table-actions">
+                                        <a asp-action="Details" asp-route-id="@patient.Id" class="btn btn-sm btn-outline-success btn-icon" title="View patient" aria-label="View @patient.FullName">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@patient.Id" class="btn btn-sm btn-outline-primary btn-icon" title="Edit patient" aria-label="Edit @patient.FullName">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                        <form asp-action="Delete" asp-route-id="@patient.Id" method="post" class="d-inline" data-confirm="Delete patient &quot;@patient.FullName&quot;? This cannot be undone.">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger btn-icon" title="Delete patient" aria-label="Delete @patient.FullName">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/patient.css" asp-append-version="true" />
+}

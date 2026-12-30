@@ -1,0 +1,38 @@
+@model DoctorViewModel
+@{
+    ViewData["Title"] = "New Doctor";
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-pretitle">Front Desk</div>
+        <h1 class="page-title">New Doctor</h1>
+        <p class="page-subtitle">Add a doctor to the clinic care team.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back to Doctors
+        </a>
+    </div>
+</div>
+
+<form asp-action="Create" method="post" data-submit-once="true">
+    <partial name="_DoctorForm" model="Model" />
+
+    <div class="form-actions">
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Cancel</a>
+        <button type="submit" class="btn btn-sm btn-primary">
+            <i class="bi bi-check2"></i>
+            Save Doctor
+        </button>
+    </div>
+</form>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/doctor.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

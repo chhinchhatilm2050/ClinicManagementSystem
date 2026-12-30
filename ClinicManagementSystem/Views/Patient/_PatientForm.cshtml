@@ -1,0 +1,90 @@
+@model PatientViewModel
+
+<div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="icon-tile"><i class="bi bi-person"></i></span>
+                    Personal Information
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="FullName" class="form-label"></label>
+                        <input asp-for="FullName" class="form-control" placeholder="e.g. Chhat Chhat" autocomplete="name" />
+                        <span asp-validation-for="FullName" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Phone" class="form-label"></label>
+                        <input asp-for="Phone" class="form-control" placeholder="e.g. +1 555 010 0100" autocomplete="tel" />
+                        <span asp-validation-for="Phone" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Gender" class="form-label"></label>
+                        <select asp-for="Gender" class="form-select">
+                            <option value="">Select gender</option>
+                            @foreach (var gender in PatientViewModel.Genders)
+                            {
+                                <option value="@gender">@gender</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Gender" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Age" class="form-label"></label>
+                        <input asp-for="Age" type="number" min="0" max="120" class="form-control" />
+                        <span asp-validation-for="Age" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Address" class="form-label"></label>
+                        <textarea asp-for="Address" rows="3" class="form-control" placeholder="Street, city, state"></textarea>
+                        <span asp-validation-for="Address" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="icon-tile"><i class="bi bi-heart-pulse"></i></span>
+                    Medical Information
+                </span>
+            </div>
+            <div class="card-body d-flex flex-column gap-3">
+                <div>
+                    <label asp-for="BloodType" class="form-label"></label>
+                    <select asp-for="BloodType" class="form-select">
+                        @foreach (var bloodType in PatientViewModel.BloodTypes)
+                        {
+                            <option value="@bloodType">@bloodType</option>
+                        }
+                    </select>
+                    <span asp-validation-for="BloodType" class="text-danger"></span>
+                </div>
+
+                <div>
+                    <label asp-for="AllergiesText" class="form-label"></label>
+                    <input asp-for="AllergiesText" class="form-control" placeholder="e.g. Penicillin, Peanuts" />
+                    <div class="form-text">Separate multiple allergies with commas.</div>
+                    <span asp-validation-for="AllergiesText" class="text-danger"></span>
+                </div>
+
+                <div class="info-callout mt-auto">
+                    <i class="bi bi-info-circle"></i>
+                    <span>Leave blood type as <strong>Unknown</strong> if it has not been confirmed.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

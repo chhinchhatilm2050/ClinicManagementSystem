@@ -1,0 +1,160 @@
+@model List<AppointmentListItemViewModel>
+@{
+    ViewData["Title"] = "Appointments";
+
+    string StatusBadgeClass(string status) => status switch
+    {
+        "Completed" => "badge-completed",
+        "Cancelled" => "badge-cancelled",
+        _ => "badge-scheduled"
+    };
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-pretitle">Front Desk</div>
+        <h1 class="page-title">Appointments</h1>
+        <p class="page-subtitle">Schedule visits and link patients with doctors.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Create" class="btn btn-sm btn-primary">
+            <i class="bi bi-calendar-plus"></i>
+            New Appointment
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <i class="bi bi-calendar-check"></i>
+            <div class="fw-semibold mb-1">No appointments yet</div>
+            <p class="mb-3">Schedule your first appointment to connect a patient with a doctor.</p>
+            <a asp-action="Create" class="btn btn-sm btn-primary">
+                <i class="bi bi-calendar-plus"></i>
+                New Appointment
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="card-header appointment-toolbar">
+            <span class="appointment-toolbar-title">
+                <i class="bi bi-calendar3"></i>
+                Schedule
+            </span>
+            <span class="appointment-count">
+                <i class="bi bi-calendar-check"></i>
+                @Model.Count @(Model.Count == 1 ? "appointment" : "appointments")
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover" id="appointmentTable">
+                <thead>
+                    <tr>
+                        <th>Date &amp; Time</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var appointment in Model)
+                    {
+                        var localDate = appointment.AppointmentDate.ToLocalTime();
+                        var whenText = localDate.ToString("dd MMM yyyy 'at' hh:mm tt");
+                        <tr>
+                            <td>
+                                <div class="appointment-when">
+                                    <span class="appointment-when-icon"><i class="bi bi-calendar-event"></i></span>
+                                    <div>
+                                        <div class="appointment-date">@localDate.ToString("dd MMM yyyy")</div>
+                                        <div class="appointment-time">@localDate.ToString("hh:mm tt")</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="appointment-person">
+                                    <span class="appointment-avatar"><i class="bi bi-person"></i></span>
+                                    <span class="appointment-patient-name">@appointment.PatientName</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="appointment-doctor-name">@appointment.DoctorName</div>
+                                @if (!string.IsNullOrWhiteSpace(appointment.DoctorSpecialization))
+                                {
+                                    <div class="appointment-specialty">@appointment.DoctorSpecialization</div>
+                                }
+                            </td>
+                            <td>
+                                <span class="appointment-reason" title="@appointment.Reason">@appointment.Reason</span>
+                            </td>
+                            <td>
+                                <span class="badge @StatusBadgeClass(appointment.Status)">@appointment.Status</span>
+                            </td>
+                            <td class="text-end">
+                                <div class="appointment-actions">
+                                    <a asp-action="Edit" asp-route-id="@appointment.Id" class="btn btn-sm btn-outline-primary btn-icon" title="Edit appointment" aria-label="Edit appointment for @appointment.PatientName">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+                                    @foreach (var nextStatus in AppointmentViewModel.Statuses)
+                                    {
+                                        if (string.Equals(nextStatus, appointment.Status, StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            continue;
+                                        }
+
+                                        var statusIcon = nextStatus switch
+                                        {
+                                            "Completed" => "bi-check2-circle",
+                                            "Cancelled" => "bi-x-circle",
+                                            _ => "bi-arrow-counterclockwise"
+                                        };
+                                        var statusButtonClass = nextStatus switch
+                                        {
+                                            "Completed" => "btn-outline-success",
+                                            "Cancelled" => "btn-outline-danger",
+                                            _ => "btn-outline-secondary"
+                                        };
+                                        var confirmButton = nextStatus switch
+                                        {
+                                            "Completed" => "Mark as Completed",
+                                            "Cancelled" => "Cancel Appointment",
+                                            _ => "Mark as Scheduled"
+                                        };
+                                        var confirmStyle = nextStatus == "Cancelled" ? "danger" : "primary";
+                                        var confirmation = nextStatus == "Cancelled"
+                                            ? $"Cancel the appointment for {appointment.PatientName} on {whenText}?"
+                                            : $"Change the appointment for {appointment.PatientName} on {whenText} to {nextStatus}?";
+
+                                        <form asp-action="UpdateStatus" asp-route-id="@appointment.Id" method="post" class="d-inline" data-submit-once="true" data-confirm="@confirmation" data-confirm-title="Update Appointment Status" data-confirm-button="@confirmButton" data-confirm-style="@confirmStyle" data-confirm-hide-icon="true">
+                                            <input type="hidden" name="status" value="@nextStatus" />
+                                            <button type="submit" class="btn btn-sm @statusButtonClass btn-icon" title="@confirmButton" aria-label="@($"{confirmButton} for {appointment.PatientName}")">
+                                                <i class="bi @statusIcon"></i>
+                                            </button>
+                                        </form>
+                                    }
+
+                                    <form asp-action="Delete" asp-route-id="@appointment.Id" method="post" class="d-inline" data-confirm="Delete the appointment for @appointment.PatientName on @whenText? This cannot be undone.">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger btn-icon" title="Delete appointment" aria-label="Delete appointment for @appointment.PatientName">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/appointment.css" asp-append-version="true" />
+}

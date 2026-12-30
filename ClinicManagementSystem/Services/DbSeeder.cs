@@ -37,28 +37,16 @@ namespace ClinicManagementSystem.Services
 
         public static bool VerifyPassword(string password, string storedHash)
         {
-            if (string.IsNullOrWhiteSpace(storedHash))
-            {
-                return false;
-            }
-
             var parts = storedHash.Split('.');
             if (parts.Length != 2)
             {
                 return false;
             }
 
-            try
-            {
-                var salt = Convert.FromBase64String(parts[0]);
-                var expected = Convert.FromBase64String(parts[1]);
-                var actual = Rfc2898DeriveBytes.Pbkdf2(password, salt, 100_000, HashAlgorithmName.SHA256, expected.Length);
-                return CryptographicOperations.FixedTimeEquals(actual, expected);
-            }
-            catch (FormatException)
-            {
-                return false;
-            }
+            var salt = Convert.FromBase64String(parts[0]);
+            var expected = Convert.FromBase64String(parts[1]);
+            var actual = Rfc2898DeriveBytes.Pbkdf2(password, salt, 100_000, HashAlgorithmName.SHA256, expected.Length);
+            return CryptographicOperations.FixedTimeEquals(actual, expected);
         }
 
         private static async Task<bool> IsEmptyAsync<T>(IMongoCollection<T> collection)

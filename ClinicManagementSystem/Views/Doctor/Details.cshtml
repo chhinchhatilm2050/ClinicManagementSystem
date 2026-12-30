@@ -1,0 +1,102 @@
+@model Doctor
+@{
+    ViewData["Title"] = "Doctor Details";
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-pretitle">Front Desk</div>
+        <h1 class="page-title">Doctor Details</h1>
+        <p class="page-subtitle">View doctor profile, availability, and consultation fee.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back to Doctors
+        </a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-primary">
+            <i class="bi bi-pencil-square"></i>
+            Edit Doctor
+        </a>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline" data-confirm="Delete doctor &quot;@Model.FullName&quot;? This cannot be undone.">
+            <button type="submit" class="btn btn-sm btn-outline-danger">
+                <i class="bi bi-trash"></i>
+                Delete
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="doctor-hero">
+            <div class="doctor-hero-main">
+                <span class="doctor-avatar doctor-avatar-lg"><i class="bi bi-person"></i></span>
+                <div class="min-w-0">
+                    <div class="d-flex align-items-center flex-wrap gap-2">
+                        <h2 class="page-title mb-0">@Model.FullName</h2>
+                        <span class="badge @(Model.IsAvailable ? "badge-active" : "badge-inactive")">
+                            @(Model.IsAvailable ? "Available" : "Unavailable")
+                        </span>
+                    </div>
+                    <div class="doctor-meta mt-1">
+                        <i class="bi bi-person-badge"></i>
+                        <span>@Model.Specialization</span>
+                        <span class="mx-1">&middot;</span>
+                        <i class="bi bi-telephone"></i>
+                        <span>@Model.Phone</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="doctor-icon-tile"><i class="bi bi-person-vcard"></i></span>
+                    Doctor Information
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="doctor-detail-row">
+                    <span class="doctor-detail-label">Full Name</span>
+                    <span>@Model.FullName</span>
+                </div>
+                <div class="doctor-detail-row">
+                    <span class="doctor-detail-label">Specialization</span>
+                    <span>@Model.Specialization</span>
+                </div>
+                <div class="doctor-detail-row">
+                    <span class="doctor-detail-label">Phone</span>
+                    <span>@Model.Phone</span>
+                </div>
+                <div class="doctor-detail-row">
+                    <span class="doctor-detail-label">Consultation Fee</span>
+                    <span class="doctor-fee">$@(Model.ConsultationFee.ToString("0.00"))</span>
+                </div>
+                <div class="doctor-detail-row">
+                    <span class="doctor-detail-label">Availability</span>
+                    <span class="badge @(Model.IsAvailable ? "badge-active" : "badge-inactive")">
+                        @(Model.IsAvailable ? "Available" : "Unavailable")
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-body d-flex align-items-center justify-content-center">
+                <img src="~/images/doctor.svg" alt="Doctor illustration" class="doctor-detail-illustration" />
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/doctor.css" asp-append-version="true" />
+}

@@ -1,0 +1,260 @@
+/* Medicine category pages */
+.category-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.category-toolbar-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--app-text);
+  font-weight: 600;
+}
+
+.category-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: #f1f4f8;
+  color: #5a6b7d;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.category-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.category-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 0.95rem;
+}
+
+.category-name {
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+.category-description {
+  display: block;
+  max-width: 360px;
+  overflow: hidden;
+  color: #425466;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.status-toggle.is-active {
+  background: #e8f7ef;
+  border-color: #bfe8d4;
+  color: #1e7a4b;
+}
+
+.status-toggle.is-active:hover {
+  background: #d9f1e5;
+}
+
+.status-toggle.is-inactive {
+  background: #fdecec;
+  border-color: #f7c9c9;
+  color: #b42318;
+}
+
+.status-toggle.is-inactive:hover {
+  background: #fbdede;
+}
+
+.category-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.category-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.category-hero-main {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.category-hero-main > div {
+  min-width: 0;
+}
+
+.category-avatar-lg {
+  flex-basis: 56px;
+  width: 56px;
+  height: 56px;
+  font-size: 1.5rem;
+}
+
+.category-detail-row {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--app-border-soft);
+}
+
+.category-detail-row:first-child {
+  padding-top: 0;
+}
+
+.category-detail-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.category-detail-label {
+  color: var(--app-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.category-detail-illustration {
+  display: block;
+  width: 100%;
+  max-width: 330px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.category-form-divider {
+  margin: 1.25rem 0;
+  border-color: var(--app-border);
+  opacity: 0;
+}
+
+.category-illustration-card .card-body {
+  padding: 1rem;
+}
+
+.category-form-illustration {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.btn-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+}
+
+.category-icon-tile {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 0.9rem;
+}
+
+.category-callout {
+  display: flex;
+  gap: 0.55rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 10px;
+  background: var(--app-primary-soft);
+  color: #164a87;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.category-callout i {
+  margin-top: 0.1rem;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.category-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-left: 0;
+  margin-bottom: 0;
+}
+
+.category-switch .form-check-input {
+  float: none;
+  margin: 0;
+  cursor: pointer;
+}
+
+.category-switch .form-check-input:checked {
+  background-color: var(--app-primary);
+  border-color: var(--app-primary);
+}
+
+.category-switch .form-check-label {
+  font-weight: 600;
+  color: var(--app-text);
+  cursor: pointer;
+}
+
+@media (max-width: 767.98px) {
+  .category-description {
+    max-width: 200px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .category-detail-row {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+}

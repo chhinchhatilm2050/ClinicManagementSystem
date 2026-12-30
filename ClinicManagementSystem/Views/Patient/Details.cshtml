@@ -1,0 +1,114 @@
+@model Patient
+@{
+    ViewData["Title"] = "Patient Details";
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-pretitle">Front Desk</div>
+        <h1 class="page-title">Patient Details</h1>
+        <p class="page-subtitle">View patient profile and medical notes.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back to Patients
+        </a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-primary">
+            <i class="bi bi-pencil-square"></i>
+            Edit Patient
+        </a>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline" data-confirm="Delete patient &quot;@Model.FullName&quot;? This cannot be undone.">
+            <button type="submit" class="btn btn-sm btn-outline-danger">
+                <i class="bi bi-trash"></i>
+                Delete
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="patient-hero">
+            <div class="patient-hero-main">
+                <span class="avatar-circle avatar-circle-lg"><i class="bi bi-person"></i></span>
+                <div class="min-w-0">
+                    <div class="d-flex align-items-center flex-wrap gap-2">
+                        <h2 class="page-title mb-0">@Model.FullName</h2>
+                        <span class="badge @(Model.BloodType == "Unknown" ? "badge-neutral" : "badge-info")">@Model.BloodType</span>
+                    </div>
+                    <div class="person-meta mt-1">
+                        <i class="bi bi-person"></i>
+                        <span>@Model.Gender &middot; @Model.Age years old</span>
+                        <span class="mx-1">&middot;</span>
+                        <i class="bi bi-telephone"></i>
+                        <span>@Model.Phone</span>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/patient.css" asp-append-version="true" />
+}
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="icon-tile"><i class="bi bi-person-vcard"></i></span>
+                    Personal Information
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="detail-row">
+                    <span class="detail-label">Full Name</span>
+                    <span>@Model.FullName</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Allergies</span>
+                    @if (Model.Allergies is { Count: > 0 })
+                    {
+                        <div class="chip-list">
+                            @foreach (var allergy in Model.Allergies)
+                            {
+                                <span class="chip chip-allergy">@allergy</span>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <span class="text-muted">No known allergies recorded.</span>
+                    }
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Age</span>
+                    <span>@Model.Age</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Phone</span>
+                    <span>@Model.Phone</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Address</span>
+                    <span>@(string.IsNullOrWhiteSpace(Model.Address) ? "Not provided" : Model.Address)</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Registered</span>
+                    <span>@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-body d-flex align-items-center justify-content-center">
+                <img src="~/images/patient.svg" alt="Patient illustration" class="patient-detail-illustration" />
+            </div>
+        </div>
+    </div>
+</div>

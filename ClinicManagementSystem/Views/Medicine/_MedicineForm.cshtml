@@ -1,0 +1,101 @@
+@model MedicineViewModel
+@{
+    var noCategories = (int)ViewBag.CategoryCount == 0;
+}
+
+<div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+@if (noCategories)
+{
+    <div class="alert alert-warning d-flex align-items-center gap-2 mb-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span>You need at least one medicine category before adding a medicine. <a asp-controller="MedicineCategory" asp-action="Create">Create a category</a> first.</span>
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="medicine-icon-tile"><i class="bi bi-capsule"></i></span>
+                    Medicine Information
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" placeholder="e.g. Amoxicillin 500mg" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="CategoryId" class="form-label"></label>
+                        <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select"></select>
+                        <span asp-validation-for="CategoryId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="UnitPrice" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input asp-for="UnitPrice" type="number" min="0" step="0.01" class="form-control" placeholder="0.00" />
+                        </div>
+                        <span asp-validation-for="UnitPrice" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="StockQuantity" class="form-label"></label>
+                        <input asp-for="StockQuantity" type="number" min="0" step="1" class="form-control" />
+                        <span asp-validation-for="StockQuantity" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ReorderLevel" class="form-label"></label>
+                        <input asp-for="ReorderLevel" type="number" min="0" step="1" class="form-control" />
+                        <span asp-validation-for="ReorderLevel" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ExpiryDate" class="form-label"></label>
+                        <input asp-for="ExpiryDate" type="date" class="form-control" asp-format="{0:yyyy-MM-dd}" />
+                        <span asp-validation-for="ExpiryDate" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <hr class="medicine-form-divider" />
+
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="medicine-icon-tile"><i class="bi bi-box-seam"></i></span>
+                    <span class="fw-semibold">Inventory Notes</span>
+                </div>
+
+                <div class="d-flex flex-column gap-2">
+                    <div class="medicine-callout">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <span>A <strong>Low Stock</strong> badge appears when stock quantity is less than or equal to the reorder level.</span>
+                    </div>
+
+                    <div class="medicine-callout">
+                        <i class="bi bi-tags"></i>
+                        <span>Every medicine must be linked to a category from <strong>Medicine Categories</strong>.</span>
+                    </div>
+
+                    <div class="medicine-callout">
+                        <i class="bi bi-calendar-x"></i>
+                        <span>Leave the expiry date empty if it is not known yet.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100 medicine-illustration-card">
+            <div class="card-body d-flex align-items-center justify-content-center">
+                <img src="~/images/medicine.svg" alt="Medicine illustration" class="medicine-form-illustration" />
+            </div>
+        </div>
+    </div>
+</div>

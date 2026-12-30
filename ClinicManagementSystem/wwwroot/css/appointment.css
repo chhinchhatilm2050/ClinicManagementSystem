@@ -1,0 +1,177 @@
+/* Appointment pages */
+.appointment-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.appointment-toolbar-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--app-text);
+  font-weight: 600;
+}
+
+.appointment-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: #f1f4f8;
+  color: #5a6b7d;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.appointment-when {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  white-space: nowrap;
+}
+
+.appointment-when-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 0.95rem;
+}
+
+.appointment-date {
+  font-weight: 600;
+  color: var(--app-text);
+  line-height: 1.25;
+}
+
+.appointment-time {
+  color: var(--app-muted);
+  font-size: 0.78rem;
+}
+
+.appointment-person {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.appointment-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 0.95rem;
+}
+
+.appointment-patient-name {
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+.appointment-doctor-name {
+  font-weight: 600;
+  color: var(--app-text);
+  line-height: 1.25;
+}
+
+.appointment-specialty {
+  margin-top: 0.1rem;
+  color: var(--app-muted);
+  font-size: 0.76rem;
+}
+
+.appointment-reason {
+  display: block;
+  max-width: 230px;
+  overflow: hidden;
+  color: #425466;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.appointment-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.btn-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+}
+
+.appointment-icon-tile {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 0.9rem;
+}
+
+.appointment-callout {
+  display: flex;
+  gap: 0.55rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 10px;
+  background: var(--app-primary-soft);
+  color: #164a87;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.appointment-callout i {
+  margin-top: 0.1rem;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.appointment-form-divider {
+  margin: 1.25rem 0;
+  border-color: var(--app-border);
+  opacity: 0;
+}
+
+.appointment-illustration-card .card-body {
+  padding: 1rem;
+}
+
+.appointment-form-illustration {
+  display: block;
+  width: 100%;
+  max-width: 370px;
+  height: auto;
+  margin: 0 auto;
+}
+
+@media (max-width: 767.98px) {
+  .appointment-reason {
+    max-width: 160px;
+  }
+}

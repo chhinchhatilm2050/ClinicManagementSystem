@@ -1,0 +1,38 @@
+@model PatientViewModel
+@{
+    ViewData["Title"] = "New Patient";
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-pretitle">Front Desk</div>
+        <h1 class="page-title">New Patient</h1>
+        <p class="page-subtitle">Register a new patient record.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back to Patients
+        </a>
+    </div>
+</div>
+
+<form asp-action="Create" method="post" data-submit-once="true">
+    <partial name="_PatientForm" model="Model" />
+
+    <div class="form-actions">
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Cancel</a>
+        <button type="submit" class="btn btn-sm btn-primary">
+            <i class="bi bi-check2"></i>
+            Save Patient
+        </button>
+    </div>
+</form>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/patient.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

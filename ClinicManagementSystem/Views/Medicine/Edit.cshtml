@@ -1,0 +1,38 @@
+@model MedicineViewModel
+@{
+    ViewData["Title"] = "Edit Medicine";
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-pretitle">Pharmacy</div>
+        <h1 class="page-title">Edit Medicine</h1>
+        <p class="page-subtitle">Update inventory details for @Model.Name.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back to Medicines
+        </a>
+    </div>
+</div>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" data-submit-once="true">
+    <partial name="_MedicineForm" model="Model" />
+
+    <div class="form-actions">
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Cancel</a>
+        <button type="submit" class="btn btn-sm btn-primary">
+            <i class="bi bi-check2"></i>
+            Save Changes
+        </button>
+    </div>
+</form>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/medicine.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

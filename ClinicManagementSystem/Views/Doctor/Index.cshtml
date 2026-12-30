@@ -1,0 +1,112 @@
+@model List<Doctor>
+@{
+    ViewData["Title"] = "Doctors";
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-pretitle">Front Desk</div>
+        <h1 class="page-title">Doctors</h1>
+        <p class="page-subtitle">Manage the care team, consultation fees, and availability.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Create" class="btn btn-sm btn-primary">
+            <i class="bi bi-person-plus"></i>
+            New Doctor
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <i class="bi bi-person-badge"></i>
+            <div class="fw-semibold mb-1">No doctors yet</div>
+            <p class="mb-3">Add your first doctor so appointments can be scheduled.</p>
+            <a asp-action="Create" class="btn btn-sm btn-primary">
+                <i class="bi bi-person-plus"></i>
+                New Doctor
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="card-header table-toolbar doctor-toolbar">
+            <span class="doctor-toolbar-title">
+                <i class="bi bi-person-badge"></i>
+                Care Team
+            </span>
+            <span class="doctor-count">
+                <i class="bi bi-people"></i>
+                @Model.Count @(Model.Count == 1 ? "doctor" : "doctors")
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover" id="doctorTable">
+                <thead>
+                    <tr>
+                        <th>Doctor</th>
+                        <th>Specialization</th>
+                        <th class="text-end">Consultation Fee</th>
+                        <th>Availability</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var doctor in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="doctor-cell">
+                                    <span class="doctor-avatar"><i class="bi bi-person"></i></span>
+                                    <div>
+                                        <div class="doctor-name">@doctor.FullName</div>
+                                        <div class="doctor-meta">
+                                            <i class="bi bi-telephone"></i>
+                                            <span>@doctor.Phone</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="doctor-specialty">@doctor.Specialization</span>
+                            </td>
+                            <td class="text-end">
+                                <span class="doctor-fee">$@(doctor.ConsultationFee.ToString("0.00"))</span>
+                            </td>
+                            <td>
+                                <form asp-action="ToggleAvailability" asp-route-id="@doctor.Id" method="post" class="d-inline" data-submit-once="true">
+                                    <button type="submit" class="status-toggle @(doctor.IsAvailable ? "is-active" : "is-inactive")" title="@(doctor.IsAvailable ? "Set as unavailable" : "Set as available")" aria-label="@(doctor.IsAvailable ? $"Set {doctor.FullName} as unavailable" : $"Set {doctor.FullName} as available")">
+                                        <i class="bi @(doctor.IsAvailable ? "bi-toggle-on" : "bi-toggle-off")"></i>
+                                        @(doctor.IsAvailable ? "Available" : "Unavailable")
+                                    </button>
+                                </form>
+                            </td>
+                            <td class="text-end">
+                                <div class="doctor-actions">
+                                    <a asp-action="Details" asp-route-id="@doctor.Id" class="btn btn-sm btn-outline-success btn-icon" title="View doctor" aria-label="View @doctor.FullName">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@doctor.Id" class="btn btn-sm btn-outline-primary btn-icon" title="Edit doctor" aria-label="Edit @doctor.FullName">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@doctor.Id" method="post" class="d-inline" data-confirm="Delete doctor &quot;@doctor.FullName&quot;? This cannot be undone.">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger btn-icon" title="Delete doctor" aria-label="Delete @doctor.FullName">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/doctor.css" asp-append-version="true" />
+}

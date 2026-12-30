@@ -1,0 +1,38 @@
+@model MedicineCategoryViewModel
+@{
+    ViewData["Title"] = "New Medicine Category";
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-pretitle">Pharmacy</div>
+        <h1 class="page-title">New Medicine Category</h1>
+        <p class="page-subtitle">Create a category for organizing medicines.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back to Categories
+        </a>
+    </div>
+</div>
+
+<form asp-action="Create" method="post" data-submit-once="true">
+    <partial name="_MedicineCategoryForm" model="Model" />
+
+    <div class="form-actions">
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Cancel</a>
+        <button type="submit" class="btn btn-sm btn-primary">
+            <i class="bi bi-check2"></i>
+            Save Category
+        </button>
+    </div>
+</form>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/medicine-category.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
