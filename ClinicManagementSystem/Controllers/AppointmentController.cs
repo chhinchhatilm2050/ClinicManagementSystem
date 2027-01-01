@@ -8,7 +8,7 @@ using MongoDB.Driver;
 
 namespace ClinicManagementSystem.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Admin,Doctor,Receptionist")]
     public class AppointmentController : Controller
     {
         private readonly MongoDbService _db;
@@ -58,6 +58,7 @@ namespace ClinicManagementSystem.Controllers
             return View(rows);
         }
 
+        [Authorize(Roles = "Admin,Receptionist")]
         [HttpGet]
         public async Task<IActionResult> Create()
         {
@@ -65,6 +66,7 @@ namespace ClinicManagementSystem.Controllers
             return View(new AppointmentViewModel { AppointmentDate = GetDefaultAppointmentTime() });
         }
 
+        [Authorize(Roles = "Admin,Receptionist")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(AppointmentViewModel model)
@@ -99,6 +101,7 @@ namespace ClinicManagementSystem.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = "Admin,Receptionist")]
         [HttpGet]
         public async Task<IActionResult> Edit(string id)
         {
@@ -122,6 +125,7 @@ namespace ClinicManagementSystem.Controllers
             return View(model);
         }
 
+        [Authorize(Roles = "Admin,Receptionist")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(string id, AppointmentViewModel model)
@@ -165,6 +169,7 @@ namespace ClinicManagementSystem.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = "Admin,Receptionist")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(string id)

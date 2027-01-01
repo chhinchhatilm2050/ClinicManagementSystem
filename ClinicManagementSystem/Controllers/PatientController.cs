@@ -18,6 +18,9 @@ namespace ClinicManagementSystem.Controllers
         }
 
         private IMongoCollection<Patient> Patients => _db.GetCollection<Patient>("patients");
+        private IMongoCollection<Appointment> Appointments => _db.GetCollection<Appointment>("appointments");
+        private IMongoCollection<MedicalRecord> MedicalRecords => _db.GetCollection<MedicalRecord>("medical_records");
+        private IMongoCollection<Invoice> Invoices => _db.GetCollection<Invoice>("invoices");
 
         public async Task<IActionResult> Index(string? search)
         {
@@ -42,12 +45,14 @@ namespace ClinicManagementSystem.Controllers
             return View(patients);
         }
 
+        [Authorize(Roles = "Admin,Receptionist")]
         [HttpGet]
         public IActionResult Create()
         {
             return View(new PatientViewModel { BloodType = "Unknown" });
         }
 
+        [Authorize(Roles = "Admin,Receptionist")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(PatientViewModel model)
@@ -75,6 +80,7 @@ namespace ClinicManagementSystem.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = "Admin,Receptionist")]
         [HttpGet]
         public async Task<IActionResult> Edit(string id)
         {
@@ -100,6 +106,7 @@ namespace ClinicManagementSystem.Controllers
             return View(model);
         }
 
+        [Authorize(Roles = "Admin,Receptionist")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(string id, PatientViewModel model)
@@ -147,6 +154,34 @@ namespace ClinicManagementSystem.Controllers
             }
 
             return View(patient);
+        }
+
+        [Authorize(Roles = "Admin,Receptionist")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(string id)
+        {
+            var patient = await FindPatientAsync(id);
+            if (patient == null)
+            {
+                TempData["Error"] = "Patient not found.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var patientId = patient.Id;
+            var hasAppointments = await Appointments.Find(a => a.PatientId == patientId).AnyAsync();
+            var hasMedicalRecords = await MedicalRecords.Find(r => r.PatientId == patientId).AnyAsync();
+            var hasInvoices = await Invoices.Find(i => i.PatientId == patientId).AnyAsync();
+
+            if (hasAppointments || hasMedicalRecords || hasInvoices)
+            {
+                TempData["Error"] = "Cannot delete this patient because they have linked appointments, medical records, or invoices.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            await Patients.DeleteOneAsync(p => p.Id == patientId);
+            TempData["Success"] = $"Patient \"{patient.FullName}\" was deleted successfully.";
+            return RedirectToAction(nameof(Index));
         }
 
         private async Task<Patient?> FindPatientAsync(string id)

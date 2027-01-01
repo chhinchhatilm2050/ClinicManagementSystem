@@ -5,6 +5,15 @@
     var displayName = isAuthenticated ? (User!.Identity!.Name ?? "Staff") : "Guest";
     var role = isAuthenticated ? (User!.FindFirst(ClaimTypes.Role)?.Value ?? "Staff") : "Not signed in";
 
+    var isAdmin = string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase);
+    var isDoctor = string.Equals(role, "Doctor", StringComparison.OrdinalIgnoreCase);
+    var isReceptionist = string.Equals(role, "Receptionist", StringComparison.OrdinalIgnoreCase);
+    var isCashier = string.Equals(role, "Cashier", StringComparison.OrdinalIgnoreCase);
+    var canViewDoctors = isAdmin || isDoctor || isReceptionist;
+    var canViewPharmacy = isAdmin || isDoctor;
+    var canViewMedicalRecords = isAdmin || isDoctor || isCashier;
+    var canViewInvoices = isAdmin || isCashier;
+
     string NavClass(string controller) =>
         string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) ? "nav-link active" : "nav-link";
 
@@ -46,39 +55,65 @@
                 <i class="bi bi-people"></i>
                 <span>Patients</span>
             </a>
-            <a class="@NavClass("Doctor")" asp-area="" asp-controller="Doctor" asp-action="Index" aria-current="@AriaCurrent("Doctor")" title="Doctors">
-                <i class="bi bi-person-badge"></i>
-                <span>Doctors</span>
-            </a>
-            <a class="@NavClass("Appointment")" asp-area="" asp-controller="Appointment" asp-action="Index" aria-current="@AriaCurrent("Appointment")" title="Appointments">
-                <i class="bi bi-calendar-check"></i>
-                <span>Appointments</span>
-            </a>
+            @if (canViewDoctors)
+            {
+                <a class="@NavClass("Doctor")" asp-area="" asp-controller="Doctor" asp-action="Index" aria-current="@AriaCurrent("Doctor")" title="Doctors">
+                    <i class="bi bi-person-badge"></i>
+                    <span>Doctors</span>
+                </a>
+                <a class="@NavClass("Appointment")" asp-area="" asp-controller="Appointment" asp-action="Index" aria-current="@AriaCurrent("Appointment")" title="Appointments">
+                    <i class="bi bi-calendar-check"></i>
+                    <span>Appointments</span>
+                </a>
+            }
         </div>
 
-        <div class="sidebar-section">
-            <div class="sidebar-heading">Pharmacy</div>
-            <a class="@NavClass("MedicineCategory")" asp-area="" asp-controller="MedicineCategory" asp-action="Index" aria-current="@AriaCurrent("MedicineCategory")" title="Medicine Categories">
-                <i class="bi bi-tags"></i>
-                <span>Medicine Categories</span>
-            </a>
-            <a class="@NavClass("Medicine")" asp-area="" asp-controller="Medicine" asp-action="Index" aria-current="@AriaCurrent("Medicine")" title="Medicines">
-                <i class="bi bi-capsule"></i>
-                <span>Medicines</span>
-            </a>
-        </div>
+        @if (canViewPharmacy)
+        {
+            <div class="sidebar-section">
+                <div class="sidebar-heading">Pharmacy</div>
+                <a class="@NavClass("MedicineCategory")" asp-area="" asp-controller="MedicineCategory" asp-action="Index" aria-current="@AriaCurrent("MedicineCategory")" title="Medicine Categories">
+                    <i class="bi bi-tags"></i>
+                    <span>Medicine Categories</span>
+                </a>
+                <a class="@NavClass("Medicine")" asp-area="" asp-controller="Medicine" asp-action="Index" aria-current="@AriaCurrent("Medicine")" title="Medicines">
+                    <i class="bi bi-capsule"></i>
+                    <span>Medicines</span>
+                </a>
+            </div>
+        }
 
-        <div class="sidebar-section">
-            <div class="sidebar-heading">Billing</div>
-            <a class="@NavClass("MedicalRecord")" asp-area="" asp-controller="MedicalRecord" asp-action="Index" aria-current="@AriaCurrent("MedicalRecord")" title="Medical Records">
-                <i class="bi bi-journal-medical"></i>
-                <span>Medical Records</span>
-            </a>
-            <a class="@NavClass("Invoice")" asp-area="" asp-controller="Invoice" asp-action="Index" aria-current="@AriaCurrent("Invoice")" title="Invoices">
-                <i class="bi bi-receipt"></i>
-                <span>Invoices</span>
-            </a>
-        </div>
+        @if (canViewMedicalRecords || canViewInvoices)
+        {
+            <div class="sidebar-section">
+                <div class="sidebar-heading">Billing</div>
+                @if (canViewMedicalRecords)
+                {
+                    <a class="@NavClass("MedicalRecord")" asp-area="" asp-controller="MedicalRecord" asp-action="Index" aria-current="@AriaCurrent("MedicalRecord")" title="Medical Records">
+                        <i class="bi bi-journal-medical"></i>
+                        <span>Medical Records</span>
+                    </a>
+                }
+                @if (canViewInvoices)
+                {
+                    <a class="@NavClass("Invoice")" asp-area="" asp-controller="Invoice" asp-action="Index" aria-current="@AriaCurrent("Invoice")" title="Invoices">
+                        <i class="bi bi-receipt"></i>
+                        <span>Invoices</span>
+                    </a>
+                }
+            </div>
+        }
+
+        @if (isAdmin)
+        {
+            <div class="sidebar-section">
+                <div class="sidebar-heading">Administration</div>
+                <a class="@NavClass("User")" asp-area="" asp-controller="User" asp-action="Index" aria-current="@AriaCurrent("User")" title="Users">
+                    <i class="bi bi-people"></i>
+                    <span>Users</span>
+                </a>
+            </div>
+        }
     </nav>
 
     <div class="sidebar-footer">

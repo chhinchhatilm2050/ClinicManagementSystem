@@ -1,0 +1,211 @@
+@model MedicalRecordDetailsViewModel
+@{
+    ViewData["Title"] = "Medical Record Details";
+    var record = Model.Record;
+    var appointment = Model.Appointment;
+    var prescriptionCount = record.Prescriptions?.Count ?? 0;
+    var appointmentStatus = appointment == null
+        ? "Unknown"
+        : (string.IsNullOrWhiteSpace(appointment.Status) ? "Scheduled" : appointment.Status);
+    string StatusBadgeClass(string status) => status switch
+    {
+        "Completed" => "badge-completed",
+        "Cancelled" => "badge-cancelled",
+        _ => "badge-scheduled"
+    };
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-pretitle">Billing</div>
+        <h1 class="page-title">Medical Record Details</h1>
+        <p class="page-subtitle">View consultation details, diagnosis, and prescriptions.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back to Medical Records
+        </a>
+        <a asp-action="Edit" asp-route-id="@record.Id" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-pencil-square"></i>
+            Edit
+        </a>
+        <form asp-action="Delete" asp-route-id="@record.Id" method="post" class="d-inline" data-confirm="Delete the medical record for @(Model.Patient?.FullName ?? "this patient")? Prescribed stock will be restored and any linked invoices will be kept but unlinked. This cannot be undone.">
+            <button type="submit" class="btn btn-sm btn-outline-danger">
+                <i class="bi bi-trash"></i>
+                Delete
+            </button>
+        </form>
+        <a asp-action="Create" class="btn btn-sm btn-primary">
+            <i class="bi bi-plus-lg"></i>
+            New Medical Record
+        </a>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="medical-record-hero">
+            <div class="medical-record-hero-main">
+                <span class="medical-record-avatar medical-record-avatar-lg"><i class="bi bi-journal-medical"></i></span>
+                <div class="min-w-0">
+                    <div class="d-flex align-items-center flex-wrap gap-2">
+                        <h2 class="page-title mb-0">@record.Diagnosis</h2>
+                        @if (appointment != null)
+                        {
+                            <span class="badge @StatusBadgeClass(appointmentStatus)">@appointmentStatus</span>
+                        }
+                    </div>
+                    <div class="medical-record-meta mt-1">
+                        <i class="bi bi-person"></i>
+                        <span>@(Model.Patient?.FullName ?? "Unknown patient")</span>
+                        <span class="mx-1">&middot;</span>
+                        <i class="bi bi-person-badge"></i>
+                        <span>@(Model.Doctor?.FullName ?? "Unknown doctor")</span>
+                        <span class="mx-1">&middot;</span>
+                        <i class="bi bi-calendar-event"></i>
+                        <span>@record.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="medical-record-icon-tile"><i class="bi bi-clipboard2-pulse"></i></span>
+                    Consultation Details
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="medical-record-detail-row">
+                    <span class="medical-record-detail-label">Patient</span>
+                    <span>@(Model.Patient?.FullName ?? "Unknown patient")</span>
+                </div>
+                <div class="medical-record-detail-row">
+                    <span class="medical-record-detail-label">Doctor</span>
+                    <span>
+                        @(Model.Doctor?.FullName ?? "Unknown doctor")
+                        @if (!string.IsNullOrWhiteSpace(Model.Doctor?.Specialization))
+                        {
+                            <span class="text-muted"> &middot; @Model.Doctor!.Specialization</span>
+                        }
+                    </span>
+                </div>
+                <div class="medical-record-detail-row">
+                    <span class="medical-record-detail-label">Appointment</span>
+                    <span>
+                        @if (appointment != null)
+                        {
+                            @appointment.AppointmentDate.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                            <span class="text-muted"> &middot; @appointmentStatus</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Appointment not found</span>
+                        }
+                    </span>
+                </div>
+                <div class="medical-record-detail-row">
+                    <span class="medical-record-detail-label">Symptoms</span>
+                    <span class="medical-record-long-text">@record.Symptoms</span>
+                </div>
+                <div class="medical-record-detail-row">
+                    <span class="medical-record-detail-label">Diagnosis</span>
+                    <span class="medical-record-long-text">@record.Diagnosis</span>
+                </div>
+                <div class="medical-record-detail-row">
+                    <span class="medical-record-detail-label">Notes</span>
+                    <span class="medical-record-long-text">@(string.IsNullOrWhiteSpace(record.Notes) ? "No additional notes." : record.Notes)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="medical-record-icon-tile"><i class="bi bi-capsule"></i></span>
+                    Prescription Summary
+                </span>
+            </div>
+            <div class="card-body d-flex flex-column gap-3">
+                <div class="rx-summary-illustration-wrap">
+                    <img src="~/images/medicine.svg" alt="Prescription illustration" class="rx-summary-illustration" />
+                </div>
+
+                <div class="rx-summary-total">
+                    <span class="rx-summary-label">Medicine Total</span>
+                    <span class="rx-summary-value">$@Model.MedicineTotal.ToString("0.00")</span>
+                </div>
+
+                <div class="medical-record-callout">
+                    <i class="bi bi-prescription2"></i>
+                    <span>
+                        @prescriptionCount @(prescriptionCount == 1 ? "medicine" : "medicines") prescribed for this consultation.
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-3">
+    <div class="card-header">
+        <span class="d-flex align-items-center gap-2">
+            <span class="medical-record-icon-tile"><i class="bi bi-prescription2"></i></span>
+            Prescription Details
+        </span>
+    </div>
+
+    @if (record.Prescriptions == null || record.Prescriptions.Count == 0)
+    {
+        <div class="empty-state">
+            <i class="bi bi-capsule"></i>
+            <div class="fw-semibold mb-1">No medicines prescribed</div>
+            <p class="mb-0">This consultation did not include any prescribed medicines.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Medicine</th>
+                        <th>Dosage</th>
+                        <th class="text-end">Quantity</th>
+                        <th class="text-end">Unit Price</th>
+                        <th class="text-end">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in record.Prescriptions)
+                    {
+                        <tr>
+                            <td>
+                                <div class="medical-record-person">
+                                    <span class="medical-record-avatar"><i class="bi bi-capsule"></i></span>
+                                    <span class="medical-record-name">@item.MedicineName</span>
+                                </div>
+                            </td>
+                            <td>@item.Dosage</td>
+                            <td class="text-end">@item.Quantity</td>
+                            <td class="text-end">$@item.UnitPrice.ToString("0.00")</td>
+                            <td class="text-end fw-semibold">$@item.Subtotal.ToString("0.00")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/medical-record.css" asp-append-version="true" />
+}

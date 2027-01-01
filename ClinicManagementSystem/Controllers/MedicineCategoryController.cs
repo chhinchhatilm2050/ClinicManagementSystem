@@ -7,7 +7,7 @@ using MongoDB.Driver;
 
 namespace ClinicManagementSystem.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Admin,Doctor")]
     public class MedicineCategoryController : Controller
     {
         private readonly MongoDbService _db;
@@ -30,12 +30,14 @@ namespace ClinicManagementSystem.Controllers
             return View(categories);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public IActionResult Create()
         {
             return View(new MedicineCategoryViewModel { IsActive = true });
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(MedicineCategoryViewModel model)
@@ -63,6 +65,7 @@ namespace ClinicManagementSystem.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> Edit(string id)
         {
@@ -84,6 +87,7 @@ namespace ClinicManagementSystem.Controllers
             return View(model);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(string id, MedicineCategoryViewModel model)
@@ -134,6 +138,7 @@ namespace ClinicManagementSystem.Controllers
             return View(category);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(string id)
@@ -160,6 +165,7 @@ namespace ClinicManagementSystem.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ToggleActive(string id)

@@ -8,7 +8,7 @@ using MongoDB.Driver;
 
 namespace ClinicManagementSystem.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Admin,Doctor")]
     public class MedicineController : Controller
     {
         private readonly MongoDbService _db;
@@ -83,6 +83,7 @@ namespace ClinicManagementSystem.Controllers
             return View(rows);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> Create()
         {
@@ -90,6 +91,7 @@ namespace ClinicManagementSystem.Controllers
             return View(new MedicineViewModel { ReorderLevel = 10, StockQuantity = 0 });
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(MedicineViewModel model)
@@ -116,6 +118,7 @@ namespace ClinicManagementSystem.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> Edit(string id)
         {
@@ -141,6 +144,7 @@ namespace ClinicManagementSystem.Controllers
             return View(model);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(string id, MedicineViewModel model)
@@ -177,6 +181,7 @@ namespace ClinicManagementSystem.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(string id)
@@ -203,6 +208,7 @@ namespace ClinicManagementSystem.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Restock(string id, int quantity)

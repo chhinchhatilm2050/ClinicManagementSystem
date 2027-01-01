@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using ClinicManagementSystem.Models;
 using MongoDB.Bson;
 using MongoDB.Driver;
@@ -28,27 +27,6 @@ namespace ClinicManagementSystem.Services
             await SeedInvoicesAsync();
         }
 
-        public static string HashPassword(string password)
-        {
-            var salt = RandomNumberGenerator.GetBytes(16);
-            var hash = Rfc2898DeriveBytes.Pbkdf2(password, salt, 100_000, HashAlgorithmName.SHA256, 32);
-            return $"{Convert.ToBase64String(salt)}.{Convert.ToBase64String(hash)}";
-        }
-
-        public static bool VerifyPassword(string password, string storedHash)
-        {
-            var parts = storedHash.Split('.');
-            if (parts.Length != 2)
-            {
-                return false;
-            }
-
-            var salt = Convert.FromBase64String(parts[0]);
-            var expected = Convert.FromBase64String(parts[1]);
-            var actual = Rfc2898DeriveBytes.Pbkdf2(password, salt, 100_000, HashAlgorithmName.SHA256, expected.Length);
-            return CryptographicOperations.FixedTimeEquals(actual, expected);
-        }
-
         private static async Task<bool> IsEmptyAsync<T>(IMongoCollection<T> collection)
         {
             return await collection.CountDocumentsAsync(FilterDefinition<T>.Empty) == 0;
@@ -70,7 +48,7 @@ namespace ClinicManagementSystem.Services
                     FullName = "System Administrator",
                     Username = "admin",
                     Email = "admin@clinic.local",
-                    PasswordHash = HashPassword("Admin@123"),
+                    PasswordHash = PasswordHasher.HashPassword("Admin@123"),
                     Role = "Admin",
                     IsActive = true
                 },
@@ -80,7 +58,7 @@ namespace ClinicManagementSystem.Services
                     FullName = "Dr. Omar Yousif",
                     Username = "doctor",
                     Email = "doctor@clinic.local",
-                    PasswordHash = HashPassword("Doctor@123"),
+                    PasswordHash = PasswordHasher.HashPassword("Doctor@123"),
                     Role = "Doctor",
                     IsActive = true
                 },
@@ -90,7 +68,7 @@ namespace ClinicManagementSystem.Services
                     FullName = "Mariam Saleh",
                     Username = "reception",
                     Email = "reception@clinic.local",
-                    PasswordHash = HashPassword("Reception@123"),
+                    PasswordHash = PasswordHasher.HashPassword("Reception@123"),
                     Role = "Receptionist",
                     IsActive = true
                 },
@@ -100,7 +78,7 @@ namespace ClinicManagementSystem.Services
                     FullName = "Karim Nabil",
                     Username = "cashier",
                     Email = "cashier@clinic.local",
-                    PasswordHash = HashPassword("Cashier@123"),
+                    PasswordHash = PasswordHasher.HashPassword("Cashier@123"),
                     Role = "Cashier",
                     IsActive = true
                 }

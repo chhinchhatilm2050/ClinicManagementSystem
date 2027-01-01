@@ -1,24 +1,21 @@
 using System.Security.Claims;
-using System.Text.RegularExpressions;
 using ClinicManagementSystem.Models;
 using ClinicManagementSystem.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MongoDB.Bson;
-using MongoDB.Driver;
 
 namespace ClinicManagementSystem.Controllers
 {
     [Authorize]
     public class AuthController : Controller
     {
-        private readonly MongoDbService _db;
+        private readonly UserService _users;
 
-        public AuthController(MongoDbService db)
+        public AuthController(UserService users)
         {
-            _db = db;
+            _users = users;
         }
 
         [AllowAnonymous]
@@ -43,16 +40,9 @@ namespace ClinicManagementSystem.Controllers
                 return View(model);
             }
 
-            var identifier = model.UsernameOrEmail.Trim();
-            var pattern = new BsonRegularExpression("^" + Regex.Escape(identifier) + "$", "i");
-            var users = _db.GetCollection<User>("users");
-            var filter = Builders<User>.Filter.Or(
-                Builders<User>.Filter.Regex(u => u.Username, pattern),
-                Builders<User>.Filter.Regex(u => u.Email, pattern));
+            var user = await _users.FindByLoginAsync(model.UsernameOrEmail);
 
-            var user = await users.Find(filter).FirstOrDefaultAsync();
-
-            if (user == null || string.IsNullOrEmpty(user.PasswordHash) || !DbSeeder.VerifyPassword(model.Password, user.PasswordHash))
+            if (user == null || string.IsNullOrEmpty(user.PasswordHash) || !PasswordHasher.VerifyPassword(model.Password, user.PasswordHash))
             {
                 ModelState.AddModelError(string.Empty, "Invalid username/email or password.");
                 return View(model);
@@ -91,6 +81,18 @@ namespace ClinicManagementSystem.Controllers
             }
 
             return RedirectToAction("Index", "Home");
+        }
+
+        [AllowAnonymous]
+        [HttpGet]
+        public IActionResult AccessDenied()
+        {
+            if (User.Identity?.IsAuthenticated != true)
+            {
+                return RedirectToAction(nameof(Login));
+            }
+
+            return View();
         }
 
         [HttpPost]

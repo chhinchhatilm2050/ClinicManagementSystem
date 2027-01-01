@@ -7,7 +7,7 @@ using MongoDB.Driver;
 
 namespace ClinicManagementSystem.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Admin,Doctor,Receptionist")]
     public class DoctorController : Controller
     {
         private readonly MongoDbService _db;
@@ -31,12 +31,14 @@ namespace ClinicManagementSystem.Controllers
             return View(doctors);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public IActionResult Create()
         {
             return View(new DoctorViewModel { IsAvailable = true });
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(DoctorViewModel model)
@@ -61,6 +63,7 @@ namespace ClinicManagementSystem.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> Edit(string id)
         {
@@ -84,6 +87,7 @@ namespace ClinicManagementSystem.Controllers
             return View(model);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(string id, DoctorViewModel model)
@@ -131,6 +135,7 @@ namespace ClinicManagementSystem.Controllers
             return View(doctor);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(string id)
@@ -160,6 +165,7 @@ namespace ClinicManagementSystem.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ToggleAvailability(string id)

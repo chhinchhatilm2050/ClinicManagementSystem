@@ -1,0 +1,22 @@
+<partial name="_ValidationScriptsPartial" />
+<script src="~/js/prescription-builder.js" asp-append-version="true"></script>
+<script>
+    (function () {
+        const appointment = document.getElementById("AppointmentId");
+        const patient = document.getElementById("PatientId");
+        const doctor = document.getElementById("DoctorId");
+        if (!appointment || !patient || !doctor) {
+            return;
+        }
+
+        appointment.addEventListener("change", function () {
+            const option = appointment.options[appointment.selectedIndex];
+            if (!option || !option.value) {
+                return;
+            }
+
+            patient.value = option.dataset.patientId || "";
+            doctor.value = option.dataset.doctorId || "";
+        });
+    })();
+</script>

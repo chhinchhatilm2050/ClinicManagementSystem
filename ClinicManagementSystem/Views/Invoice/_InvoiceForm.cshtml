@@ -1,0 +1,167 @@
+@using System.Globalization
+@model InvoiceViewModel
+@{
+    var appointments = ViewBag.Appointments as List<AppointmentBillingOptionViewModel> ?? new List<AppointmentBillingOptionViewModel>();
+    var medicalRecords = ViewBag.MedicalRecords as List<MedicalRecordBillingOptionViewModel> ?? new List<MedicalRecordBillingOptionViewModel>();
+    var patientCount = (int)(ViewBag.PatientCount ?? 0);
+    var doctorCount = (int)(ViewBag.DoctorCount ?? 0);
+    var appointmentCount = (int)(ViewBag.AppointmentCount ?? 0);
+    var missingSelections = patientCount == 0 || doctorCount == 0 || appointmentCount == 0;
+    var initialGrandTotal = Model.ConsultationFee + Model.MedicineTotal - Model.Discount;
+    var isEdit = ViewData["IsEdit"] as bool? ?? false;
+}
+
+<div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+@if (missingSelections)
+{
+    <div class="alert alert-warning d-flex align-items-center gap-2 mb-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span>You need at least one patient, doctor, and appointment before saving an invoice. Add missing records from the Patients, Doctors, or Appointments page.</span>
+    </div>
+}
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="invoice-icon-tile"><i class="bi bi-receipt"></i></span>
+                    Invoice Details
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label asp-for="AppointmentId" class="form-label"></label>
+                        <select asp-for="AppointmentId" class="form-select" id="AppointmentId">
+                            <option value="">Select appointment</option>
+                            @foreach (var appointment in appointments)
+                            {
+                                <option value="@appointment.Id"
+                                        data-patient-id="@appointment.PatientId"
+                                        data-doctor-id="@appointment.DoctorId"
+                                        data-consultation-fee="@appointment.ConsultationFee.ToString("0.00", CultureInfo.InvariantCulture)"
+                                        selected="@(Model.AppointmentId == appointment.Id)">
+                                    @appointment.Label
+                                </option>
+                            }
+                        </select>
+                        <div class="form-text">Selecting an appointment fills in the patient and consultation fee.</div>
+                        <span asp-validation-for="AppointmentId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="PatientId" class="form-label"></label>
+                        <select asp-for="PatientId" asp-items="ViewBag.Patients" class="form-select" id="PatientId"></select>
+                        <span asp-validation-for="PatientId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="MedicalRecordId" class="form-label"></label>
+                        <select asp-for="MedicalRecordId" class="form-select" id="MedicalRecordId">
+                            <option value="">No medical record</option>
+                            @foreach (var record in medicalRecords)
+                            {
+                                <option value="@record.Id"
+                                        data-patient-id="@record.PatientId"
+                                        data-appointment-id="@record.AppointmentId"
+                                        data-medicine-total="@record.MedicineTotal.ToString("0.00", CultureInfo.InvariantCulture)"
+                                        selected="@(Model.MedicalRecordId == record.Id)">
+                                    @record.Label
+                                </option>
+                            }
+                        </select>
+                        <div class="form-text">Optional. Selecting a medical record fills the appointment, patient, and medicine total.</div>
+                        <span asp-validation-for="MedicalRecordId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="ConsultationFee" class="form-label"></label>
+                        <div class="input-group invoice-input-group">
+                            <span class="input-group-text">$</span>
+                            <input asp-for="ConsultationFee" type="number" min="0" step="0.01" class="form-control" />
+                        </div>
+                        <span asp-validation-for="ConsultationFee" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="MedicineTotal" class="form-label"></label>
+                        <div class="input-group invoice-input-group">
+                            <span class="input-group-text">$</span>
+                            <input asp-for="MedicineTotal" type="number" min="0" step="0.01" class="form-control" />
+                        </div>
+                        <span asp-validation-for="MedicineTotal" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="Discount" class="form-label"></label>
+                        <div class="input-group invoice-input-group">
+                            <span class="input-group-text">$</span>
+                            <input asp-for="Discount" type="number" min="0" step="0.01" class="form-control" />
+                        </div>
+                        <span asp-validation-for="Discount" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100 invoice-summary-card">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="invoice-icon-tile"><i class="bi bi-calculator"></i></span>
+                    Invoice Summary
+                </span>
+            </div>
+            <div class="card-body d-flex flex-column gap-3">
+                <div class="invoice-summary-line">
+                    <span class="invoice-summary-label">Consultation Fee</span>
+                    <span class="invoice-summary-value js-invoice-fee">$@Model.ConsultationFee.ToString("0.00", CultureInfo.InvariantCulture)</span>
+                </div>
+                <div class="invoice-summary-line">
+                    <span class="invoice-summary-label">Medicine Total</span>
+                    <span class="invoice-summary-value js-invoice-medicine">$@Model.MedicineTotal.ToString("0.00", CultureInfo.InvariantCulture)</span>
+                </div>
+                <div class="invoice-summary-line">
+                    <span class="invoice-summary-label">Discount</span>
+                    <span class="invoice-summary-value js-invoice-discount">$@Model.Discount.ToString("0.00", CultureInfo.InvariantCulture)</span>
+                </div>
+
+                <div class="invoice-summary-divider"></div>
+
+                @* <div class="invoice-summary-illustration-wrap">
+                    <img src="~/images/invoice.svg" alt="Invoice illustration" class="invoice-summary-illustration" />
+                </div> *@
+
+                <div class="invoice-summary-grand">
+                    <span class="invoice-summary-grand-label">Grand Total</span>
+                    <span class="invoice-summary-grand-value js-invoice-grand">$@initialGrandTotal.ToString("0.00", CultureInfo.InvariantCulture)</span>
+                </div>
+                <input type="hidden" asp-for="GrandTotal" id="GrandTotal" />
+
+                <div class="invoice-summary-callout">
+                    <i class="bi bi-calculator"></i>
+                    <span>Grand total is calculated automatically: Consultation Fee + Medicine Total &minus; Discount.</span>
+                </div>
+
+                @if (isEdit)
+                {
+                    <div class="invoice-summary-callout">
+                        <i class="bi bi-info-circle"></i>
+                        <span>Editing recalculates totals and keeps the invoice's current payment status.</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="invoice-summary-callout">
+                        <i class="bi bi-clock-history"></i>
+                        <span>New invoices start as <strong>Unpaid</strong>. Mark them as paid from the invoice details page.</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+

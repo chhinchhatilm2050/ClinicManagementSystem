@@ -1,0 +1,201 @@
+@using System.Security.Claims
+@model User
+@{
+    ViewData["Title"] = "User Preview";
+    var currentUserId = ViewData["CurrentUserId"]?.ToString() ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var isSelf = string.Equals(Model.Id, currentUserId, StringComparison.Ordinal);
+    var initial = string.IsNullOrWhiteSpace(Model.FullName) ? "U" : Model.FullName.Trim().Substring(0, 1).ToUpperInvariant();
+
+    var roleIcon = Model.Role switch
+    {
+        "Admin" => "bi-shield-lock",
+        "Doctor" => "bi-person-badge",
+        "Cashier" => "bi-cash-stack",
+        _ => "bi-headset"
+    };
+    var roleBadgeClass = Model.Role switch
+    {
+        "Admin" => "user-role-badge role-admin",
+        "Doctor" => "user-role-badge role-doctor",
+        "Cashier" => "user-role-badge role-cashier",
+        _ => "user-role-badge role-receptionist"
+    };
+    var roleDescription = Model.Role switch
+    {
+        "Admin" => "Full access, including staff accounts and all clinic modules.",
+        "Doctor" => "Appointments, medical records, prescriptions, and pharmacy view access.",
+        "Cashier" => "Invoices, payments, and read-only medical record access for billing.",
+        _ => "Patients, doctors view, and appointment scheduling."
+    };
+    var permissions = Model.Role switch
+    {
+        "Admin" => new[]
+        {
+            "Create, edit, deactivate, and delete staff accounts",
+            "Full access to patients, doctors, and appointments",
+            "Manage medicine categories and pharmacy inventory",
+            "Create and manage medical records and prescriptions",
+            "Create invoices, apply discounts, and mark payments"
+        },
+        "Doctor" => new[]
+        {
+            "View patients, doctors, and appointments",
+            "Create and manage medical records and prescriptions",
+            "Update appointment status",
+            "View medicine categories and pharmacy inventory"
+        },
+        "Cashier" => new[]
+        {
+            "Create and manage invoices and mark them as paid",
+            "View patients",
+            "View medical records for billing reference",
+            "Access the billing and invoice workspace"
+        },
+        _ => new[]
+        {
+            "Register, edit, and manage patients",
+            "Schedule and manage appointments",
+            "View doctors and update appointment status",
+            "View patient records for front-desk support"
+        }
+    };
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-pretitle">Administration / Users</div>
+        <h1 class="page-title">User Preview</h1>
+        <p class="page-subtitle">Review this staff member's profile, account status, and role access.</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Users
+        </a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-primary">
+            <i class="bi bi-pencil-square"></i> Edit User
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card user-profile-card h-100">
+            <div class="user-profile-cover">
+                <img src="~/images/dashbaord/user.svg" alt="" class="user-profile-cover-art @(Model.IsActive ? "" : "is-inactive")" />
+            </div>
+            <div class="card-body user-profile-body">
+                <div class="user-profile-avatar">@initial</div>
+                <h2 class="user-profile-name">@Model.FullName</h2>
+                <div class="user-profile-handle">@@@Model.Username</div>
+                <div class="user-preview-badges">
+                    <span class="@roleBadgeClass">
+                        <i class="bi @roleIcon"></i>
+                        @Model.Role
+                    </span>
+                    @if (Model.IsActive)
+                    {
+                        <span class="badge badge-active">Active</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge-inactive">Inactive</span>
+                    }
+                    @if (isSelf)
+                    {
+                        <span class="user-you-badge">Your Account</span>
+                    }
+                </div>
+                <div class="user-profile-info-list">
+                    <div class="user-profile-info-row">
+                        <span class="user-profile-info-icon"><i class="bi bi-envelope"></i></span>
+                        <div class="user-profile-info-text">
+                            <span class="user-profile-info-label">Email Address</span>
+                            <a href="mailto:@Model.Email" class="user-profile-info-value">@Model.Email</a>
+                        </div>
+                    </div>
+                    <div class="user-profile-info-row">
+                        <span class="user-profile-info-icon"><i class="bi bi-calendar3"></i></span>
+                        <div class="user-profile-info-text">
+                            <span class="user-profile-info-label">Member Since</span>
+                            <span class="user-profile-info-value">@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</span>
+                        </div>
+                    </div>
+                    <div class="user-profile-info-row">
+                        <span class="user-profile-info-icon"><i class="bi bi-shield-check"></i></span>
+                        <div class="user-profile-info-text">
+                            <span class="user-profile-info-label">Account Status</span>
+                            <span class="user-profile-info-value">@(Model.IsActive ? "Active — can sign in" : "Inactive — sign-in blocked")</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card user-preview-panel">
+            <div class="card-header user-preview-panel-header">
+                <i class="bi bi-person-vcard"></i> Account Details
+            </div>
+            <div class="card-body">
+                <dl class="user-preview-details">
+                    <div>
+                        <dt>Full Name</dt>
+                        <dd>@Model.FullName</dd>
+                    </div>
+                    <div>
+                        <dt>Username</dt>
+                        <dd>@@@Model.Username</dd>
+                    </div>
+                    <div>
+                        <dt>Email Address</dt>
+                        <dd><a href="mailto:@Model.Email">@Model.Email</a></dd>
+                    </div>
+                    <div>
+                        <dt>Role</dt>
+                        <dd>@Model.Role</dd>
+                    </div>
+                    <div>
+                        <dt>Account Status</dt>
+                        <dd>
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge badge-active">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-inactive">Inactive</span>
+                            }
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Created</dt>
+                        <dd>@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card user-preview-panel mt-3">
+            <div class="card-header user-preview-panel-header">
+                <i class="bi bi-key"></i> Role Access
+            </div>
+            <div class="card-body">
+                <p class="user-preview-role-desc">@roleDescription</p>
+                <ul class="user-permission-list">
+                    @foreach (var permission in permissions)
+                    {
+                        <li>
+                            <i class="bi bi-check2-circle"></i>
+                            <span>@permission</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/user.css" asp-append-version="true" />
+}

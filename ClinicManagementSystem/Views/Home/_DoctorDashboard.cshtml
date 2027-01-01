@@ -1,0 +1,245 @@
+@model DashboardViewModel
+
+<div class="card dashboard-hero mb-3">
+    <div class="card-body dashboard-hero-body">
+        <div class="dashboard-hero-content">
+            <div class="page-pretitle">Doctor Workspace</div>
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-subtitle">Good day, @Model.StaffName. Review today's schedule and consultation queue for @Model.Today.ToString("dd MMMM yyyy").</p>
+            <div class="page-actions dashboard-hero-actions">
+                <a asp-controller="MedicalRecord" asp-action="Create" class="btn btn-sm btn-primary">
+                    <i class="bi bi-journal-plus"></i>
+                    New Medical Record
+                </a>
+                <a asp-controller="Appointment" asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-calendar2-week"></i>
+                    View Appointments
+                </a>
+            </div>
+        </div>
+        <div class="dashboard-hero-visual">
+            <img src="~/images/dashbaord/medical.svg" alt="Doctor workspace illustration" class="dashboard-illustration" />
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="Appointment" asp-action="Index" class="card h-100 dashboard-stat-card">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                        <div class="dashboard-stat-label">Today's Appointments</div>
+                        <div class="dashboard-stat-value">@Model.TodayAppointments</div>
+                    </div>
+                    <span class="dashboard-stat-visual">
+                        <img src="~/images/appointment.svg" alt="" class="dashboard-stat-image" />
+                    </span>
+                </div>
+                <div class="dashboard-stat-meta">
+                    <span>@Model.TodayScheduledAppointments scheduled · @Model.TodayCompletedAppointments completed</span>
+                    <i class="bi bi-arrow-up-right"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="Appointment" asp-action="Index" class="card h-100 dashboard-stat-card">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                        <div class="dashboard-stat-label">Upcoming Appointments</div>
+                        <div class="dashboard-stat-value">@Model.UpcomingAppointments</div>
+                    </div>
+                    <span class="dashboard-stat-visual">
+                        <img src="~/images/dashbaord/schedule.svg" alt="" class="dashboard-stat-image" />
+                    </span>
+                </div>
+                <div class="dashboard-stat-meta">
+                    <span>Scheduled visits after today</span>
+                    <i class="bi bi-arrow-up-right"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="MedicalRecord" asp-action="Index" class="card h-100 dashboard-stat-card">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                        <div class="dashboard-stat-label">Today's Consultations</div>
+                        <div class="dashboard-stat-value">@Model.TodayConsultations</div>
+                    </div>
+                    <span class="dashboard-stat-visual">
+                        <img src="~/images/dashbaord/medical.svg" alt="" class="dashboard-stat-image" />
+                    </span>
+                </div>
+                <div class="dashboard-stat-meta">
+                    <span>Records created today</span>
+                    <i class="bi bi-arrow-up-right"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="MedicalRecord" asp-action="Index" class="card h-100 dashboard-stat-card">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                        <div class="dashboard-stat-label">Total Consultations</div>
+                        <div class="dashboard-stat-value">@Model.TotalMedicalRecords</div>
+                    </div>
+                    <span class="dashboard-stat-visual">
+                        <img src="~/images/dashbaord/medical.svg" alt="" class="dashboard-stat-image" />
+                    </span>
+                </div>
+                <div class="dashboard-stat-meta">
+                    <span>All-time consultation records</span>
+                    <i class="bi bi-arrow-up-right"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-7">
+        <partial name="_TodayAppointmentsCard" model="Model" />
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="dashboard-icon-tile"><i class="bi bi-hourglass-split"></i></span>
+                    Consultation Queue
+                </span>
+                <span class="dashboard-card-note">@Model.ConsultationQueueItems.Count waiting</span>
+            </div>
+
+            @if (Model.ConsultationQueueItems.Count == 0)
+            {
+                <div class="empty-state">
+                    <i class="bi bi-check2-circle"></i>
+                    <div class="fw-semibold mb-1">Queue is clear</div>
+                    <p class="mb-0">Scheduled appointments for today will appear here.</p>
+                </div>
+            }
+            else
+            {
+                <div class="dashboard-queue-list">
+                    @foreach (var item in Model.ConsultationQueueItems)
+                    {
+                        <div class="dashboard-queue-item">
+                            <span class="dashboard-queue-time">@item.AppointmentDate.ToLocalTime().ToString("hh:mm tt")</span>
+                            <span class="dashboard-queue-main">
+                                <span class="dashboard-queue-patient">@item.PatientName</span>
+                                <span class="dashboard-queue-reason">@(string.IsNullOrWhiteSpace(item.Reason) ? "General consultation" : item.Reason)</span>
+                            </span>
+                            <a asp-controller="MedicalRecord" asp-action="Create" asp-route-appointmentId="@item.Id" asp-route-patientId="@item.PatientId" class="btn btn-sm btn-primary dashboard-queue-action">
+                                <i class="bi bi-journal-plus"></i>
+                                Consult
+                            </a>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="dashboard-icon-tile"><i class="bi bi-journal-medical"></i></span>
+                    Recent Consultations
+                </span>
+                <span class="dashboard-card-note">Latest medical records</span>
+            </div>
+
+            @if (Model.RecentRecordItems.Count == 0)
+            {
+                <div class="empty-state">
+                    <i class="bi bi-journal-x"></i>
+                    <div class="fw-semibold mb-1">No consultations yet</div>
+                    <p class="mb-0">Recorded consultations will appear here.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm dashboard-table mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Patient</th>
+                                <th scope="col">Diagnosis</th>
+                                <th scope="col">Doctor</th>
+                                <th scope="col" class="text-end">Prescriptions</th>
+                                <th scope="col">Date</th>
+                                <th scope="col" class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var record in Model.RecentRecordItems)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-controller="Patient" asp-action="Details" asp-route-id="@record.PatientId" class="dashboard-table-link">@record.PatientName</a>
+                                    </td>
+                                    <td>
+                                        <span class="dashboard-diagnosis">@(string.IsNullOrWhiteSpace(record.Diagnosis) ? "No diagnosis recorded" : record.Diagnosis)</span>
+                                    </td>
+                                    <td>@record.DoctorName</td>
+                                    <td class="text-end">@record.PrescriptionCount</td>
+                                    <td class="text-nowrap">@record.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                                    <td class="text-end">
+                                        <a asp-controller="MedicalRecord" asp-action="Details" asp-route-id="@record.Id" class="btn btn-sm btn-outline-secondary dashboard-table-action">
+                                            <i class="bi bi-eye"></i>
+                                            View
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="dashboard-icon-tile"><i class="bi bi-lightning-charge"></i></span>
+                    Quick Actions
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="dashboard-quick-actions">
+                    <a asp-controller="MedicalRecord" asp-action="Create" class="dashboard-quick-action">
+                        <span class="dashboard-quick-action-icon tone-purple"><i class="bi bi-journal-plus"></i></span>
+                        <span>New Medical Record</span>
+                    </a>
+                    <a asp-controller="Appointment" asp-action="Index" class="dashboard-quick-action">
+                        <span class="dashboard-quick-action-icon tone-amber"><i class="bi bi-calendar2-week"></i></span>
+                        <span>View Appointments</span>
+                    </a>
+                    <a asp-controller="Patient" asp-action="Index" class="dashboard-quick-action">
+                        <span class="dashboard-quick-action-icon tone-blue"><i class="bi bi-people"></i></span>
+                        <span>View Patients</span>
+                    </a>
+                    <a asp-controller="MedicalRecord" asp-action="Index" class="dashboard-quick-action">
+                        <span class="dashboard-quick-action-icon tone-teal"><i class="bi bi-journal-medical"></i></span>
+                        <span>View Medical Records</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

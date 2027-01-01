@@ -1,0 +1,259 @@
+/* Medical record pages */
+.medical-record-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.medical-record-toolbar-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--app-text);
+  font-weight: 600;
+}
+
+.medical-record-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: #f1f4f8;
+  color: #5a6b7d;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.medical-record-person {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.medical-record-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 0.95rem;
+}
+
+.medical-record-avatar-lg {
+  flex-basis: 56px;
+  width: 56px;
+  height: 56px;
+  font-size: 1.5rem;
+}
+
+.medical-record-name {
+  font-weight: 600;
+  color: var(--app-text);
+  line-height: 1.25;
+}
+
+.medical-record-diagnosis {
+  display: block;
+  max-width: 320px;
+  overflow: hidden;
+  color: #425466;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.medical-record-rx-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  background: #f1f4f8;
+  color: #425466;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.medical-record-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+}
+
+.btn-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+}
+
+.medical-record-icon-tile {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 0.9rem;
+}
+
+.medical-record-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.medical-record-hero-main {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.medical-record-hero-main > div {
+  min-width: 0;
+}
+
+.medical-record-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  color: var(--app-muted);
+  font-size: 0.78rem;
+}
+
+.medical-record-detail-row {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--app-border-soft);
+}
+
+.medical-record-detail-row:first-child {
+  padding-top: 0;
+}
+
+.medical-record-detail-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.medical-record-detail-label {
+  color: var(--app-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.medical-record-long-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.medical-record-callout {
+  display: flex;
+  gap: 0.55rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 10px;
+  background: var(--app-primary-soft);
+  color: #164a87;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.medical-record-callout i {
+  margin-top: 0.1rem;
+}
+
+/* Prescription builder */
+.rx-summary-illustration-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 0.25rem 0 0.5rem;
+}
+
+.rx-summary-illustration {
+  display: block;
+  width: 100%;
+  max-width: 190px;
+  height: auto;
+}
+
+.rx-summary-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--app-border-soft);
+}
+
+.rx-summary-label {
+  color: var(--app-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.rx-summary-value {
+  color: var(--app-text);
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rx-total-value {
+  color: var(--app-text);
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.prescription-medicine {
+  min-width: 240px;
+}
+
+.prescription-dosage {
+  min-width: 170px;
+}
+
+.prescription-quantity {
+  width: 76px;
+  text-align: right;
+}
+
+.prescription-stock-hint {
+  margin-top: 0.2rem;
+  font-size: 0.72rem;
+}
+
+.prescription-row .btn-icon {
+  width: 30px;
+  height: 30px;
+}
+
+@media (max-width: 575.98px) {
+  .medical-record-detail-row {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+}

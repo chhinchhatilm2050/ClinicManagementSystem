@@ -1,0 +1,173 @@
+@model MedicalRecordViewModel
+@{
+    var appointments = ViewBag.Appointments as List<AppointmentOptionViewModel> ?? new List<AppointmentOptionViewModel>();
+    var medicines = ViewData["Medicines"] as List<Medicine> ?? new List<Medicine>();
+    var patientCount = (int)(ViewBag.PatientCount ?? 0);
+    var doctorCount = (int)(ViewBag.DoctorCount ?? 0);
+    var appointmentCount = (int)(ViewBag.AppointmentCount ?? 0);
+    var missingSelections = patientCount == 0 || doctorCount == 0 || appointmentCount == 0;
+    var templateRow = new PrescriptionRowViewModel { RowKey = "__index__", Quantity = 1 };
+}
+
+<div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+@if (missingSelections)
+{
+    <div class="alert alert-warning d-flex align-items-center gap-2 mb-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span>You need at least one patient, doctor, and appointment before saving a medical record. Add missing records from the Patients, Doctors, or Appointments page.</span>
+    </div>
+}
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="medical-record-icon-tile"><i class="bi bi-clipboard2-pulse"></i></span>
+                    Consultation Details
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label asp-for="AppointmentId" class="form-label"></label>
+                        <select asp-for="AppointmentId" class="form-select" id="AppointmentId">
+                            <option value="">Select appointment</option>
+                            @foreach (var appointment in appointments)
+                            {
+                                <option value="@appointment.Id"
+                                        data-patient-id="@appointment.PatientId"
+                                        data-doctor-id="@appointment.DoctorId"
+                                        selected="@(Model.AppointmentId == appointment.Id)">
+                                    @appointment.Label
+                                </option>
+                            }
+                        </select>
+                        <div class="form-text">Selecting an appointment fills in the linked patient and doctor.</div>
+                        <span asp-validation-for="AppointmentId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="PatientId" class="form-label"></label>
+                        <select asp-for="PatientId" asp-items="ViewBag.Patients" class="form-select" id="PatientId"></select>
+                        <span asp-validation-for="PatientId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="DoctorId" class="form-label"></label>
+                        <select asp-for="DoctorId" asp-items="ViewBag.Doctors" class="form-select" id="DoctorId"></select>
+                        <span asp-validation-for="DoctorId" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Symptoms" class="form-label"></label>
+                        <textarea asp-for="Symptoms" rows="3" class="form-control" placeholder="e.g. Fever, headache, and sore throat for 3 days"></textarea>
+                        <span asp-validation-for="Symptoms" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Diagnosis" class="form-label"></label>
+                        <textarea asp-for="Diagnosis" rows="3" class="form-control" placeholder="e.g. Upper respiratory tract infection"></textarea>
+                        <span asp-validation-for="Diagnosis" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Notes" class="form-label"></label>
+                        <textarea asp-for="Notes" rows="3" class="form-control" placeholder="Additional notes or follow-up instructions"></textarea>
+                        <span asp-validation-for="Notes" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="medical-record-icon-tile"><i class="bi bi-capsule"></i></span>
+                    Prescription Summary
+                </span>
+            </div>
+            <div class="card-body d-flex flex-column gap-3">
+                <div class="rx-summary-illustration-wrap">
+                    <img src="~/images/medicine.svg" alt="Prescription illustration" class="rx-summary-illustration" />
+                </div>
+
+                <div class="rx-summary-total">
+                    <span class="rx-summary-label">Medicine Total</span>
+                    <span class="rx-summary-value js-prescription-total">$0.00</span>
+                </div>
+
+                <div class="medical-record-callout">
+                    <i class="bi bi-box-seam"></i>
+                    <span>Medicine stock is adjusted from inventory automatically when this record is saved.</span>
+                </div>
+
+                <div class="medical-record-callout">
+                    <i class="bi bi-calendar-check"></i>
+                    <span>Each medical record must be linked to a patient, doctor, and appointment.</span>
+                </div>
+
+                @if (medicines.Count == 0)
+                {
+                    <div class="medical-record-callout">
+                        <i class="bi bi-info-circle"></i>
+                        <span>No medicines are available in inventory. You can still save this consultation without prescriptions.</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header d-flex align-items-center justify-content-between gap-2 flex-wrap">
+        <span class="d-flex align-items-center gap-2">
+            <span class="medical-record-icon-tile"><i class="bi bi-prescription2"></i></span>
+            Prescriptions
+        </span>
+        <button type="button" id="addPrescriptionRow" class="btn btn-sm btn-outline-primary" @(medicines.Count == 0 ? "disabled" : null)>
+            <i class="bi bi-plus-lg"></i>
+            Add Medicine
+        </button>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle" id="prescriptionTable">
+            <thead>
+                <tr>
+                    <th>Medicine</th>
+                    <th>Dosage</th>
+                    <th class="text-end">Quantity</th>
+                    <th class="text-end">Unit Price</th>
+                    <th class="text-end">Subtotal</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="prescriptionBody">
+                <tr id="prescriptionEmptyRow" class="@(Model.Prescriptions.Count > 0 ? "d-none" : "")">
+                    <td colspan="6" class="text-center text-muted py-3">
+                        No medicines added yet. Click <strong>Add Medicine</strong> to prescribe.
+                    </td>
+                </tr>
+
+                @for (var i = 0; i < Model.Prescriptions.Count; i++)
+                {
+                    Model.Prescriptions[i].RowKey = i.ToString();
+                    <partial name="_PrescriptionRow" model="Model.Prescriptions[i]" />
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card-footer d-flex align-items-center justify-content-end gap-3">
+        <span class="text-muted small">Medicine Total</span>
+        <span class="rx-total-value js-prescription-total">$0.00</span>
+    </div>
+</div>
+
+<template id="prescriptionRowTemplate">
+    <partial name="_PrescriptionRow" model="templateRow" />
+</template>

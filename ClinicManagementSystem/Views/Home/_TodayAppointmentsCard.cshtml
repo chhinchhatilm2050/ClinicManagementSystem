@@ -1,0 +1,55 @@
+@model DashboardViewModel
+<div class="card h-100">
+    <div class="card-header">
+        <span class="d-flex align-items-center gap-2">
+            <span class="dashboard-icon-tile"><i class="bi bi-calendar2-week"></i></span>
+            Today's Appointments
+        </span>
+        <span class="dashboard-card-note">@Model.Today.ToString("dd MMMM yyyy")</span>
+    </div>
+
+    @if (Model.TodayAppointmentItems.Count == 0)
+    {
+        <div class="empty-state">
+            <i class="bi bi-calendar-x"></i>
+            <div class="fw-semibold mb-1">No appointments today</div>
+            <p class="mb-0">Scheduled patient visits will appear here for the day.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm dashboard-table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Time</th>
+                        <th scope="col">Patient</th>
+                        <th scope="col">Doctor</th>
+                        <th scope="col" class="text-end">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var appointment in Model.TodayAppointmentItems)
+                    {
+                        <tr>
+                            <td class="text-nowrap">
+                                <span class="dashboard-appointment-time">@appointment.AppointmentDate.ToLocalTime().ToString("hh:mm tt")</span>
+                            </td>
+                            <td>
+                                <a asp-controller="Patient" asp-action="Details" asp-route-id="@appointment.PatientId" class="dashboard-table-link">@appointment.PatientName</a>
+                                @if (!string.IsNullOrWhiteSpace(appointment.Reason))
+                                {
+                                    <div class="dashboard-table-sub">@appointment.Reason</div>
+                                }
+                            </td>
+                            <td>@appointment.DoctorName</td>
+                            <td class="text-end">
+                                <span class="badge @appointment.BadgeClass">@appointment.Status</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

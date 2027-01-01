@@ -1,0 +1,40 @@
+@model InvoiceViewModel
+@{
+    ViewData["Title"] = "Edit Invoice";
+    ViewData["IsEdit"] = true;
+    var appointmentCount = (int)(ViewBag.AppointmentCount ?? 0);
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-pretitle">Billing</div>
+        <h1 class="page-title">Edit Invoice</h1>
+        <p class="page-subtitle">Update the billing details for this invoice.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back to Invoice
+        </a>
+    </div>
+</div>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" data-submit-once="true">
+    <partial name="_InvoiceForm" model="Model" />
+
+    <div class="form-actions">
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-secondary">Cancel</a>
+        <button type="submit" class="btn btn-sm btn-primary" @(appointmentCount == 0 ? "disabled" : null)>
+            <i class="bi bi-check2"></i>
+            Save Changes
+        </button>
+    </div>
+</form>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/invoice.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_InvoiceFormScripts" />
+}

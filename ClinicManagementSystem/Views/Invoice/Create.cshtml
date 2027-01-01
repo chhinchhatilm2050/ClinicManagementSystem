@@ -1,0 +1,40 @@
+@model InvoiceViewModel
+@{
+    ViewData["Title"] = "New Invoice";
+    ViewData["IsEdit"] = false;
+    var appointmentCount = (int)(ViewBag.AppointmentCount ?? 0);
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-pretitle">Billing</div>
+        <h1 class="page-title">New Invoice</h1>
+        <p class="page-subtitle">Create an invoice for an appointment or linked medical record.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back to Invoices
+        </a>
+    </div>
+</div>
+
+<form asp-action="Create" method="post" data-submit-once="true">
+    <partial name="_InvoiceForm" model="Model" />
+
+    <div class="form-actions">
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Cancel</a>
+        <button type="submit" class="btn btn-sm btn-primary" @(appointmentCount == 0 ? "disabled" : null)>
+            <i class="bi bi-check2"></i>
+            Create Invoice
+        </button>
+    </div>
+</form>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/invoice.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_InvoiceFormScripts" />
+}

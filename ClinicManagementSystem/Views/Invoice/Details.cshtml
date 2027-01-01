@@ -1,0 +1,259 @@
+@model InvoiceDetailsViewModel
+@{
+    ViewData["Title"] = "Invoice Details";
+    var invoice = Model.Invoice;
+    var status = string.IsNullOrWhiteSpace(invoice.Status) ? "Unpaid" : invoice.Status;
+    var itemized = Model.ItemizedPrescriptions ?? new List<PrescriptionItem>();
+    var showMedicineSummaryLine = itemized.Count == 0 && invoice.MedicineTotal > 0;
+
+    string StatusBadgeClass(string value) => value switch
+    {
+        "Paid" => "badge-paid",
+        "Cancelled" => "badge-cancelled",
+        _ => "badge-unpaid"
+    };
+}
+
+<div class="page-header no-print">
+    <div>
+        <div class="page-pretitle">Billing</div>
+        <h1 class="page-title">Invoice Details</h1>
+        <p class="page-subtitle">Review billing details, record payment, or print the receipt.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back to Invoices
+        </a>
+
+        <a asp-action="Edit" asp-route-id="@invoice.Id" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-pencil-square"></i>
+            Edit Invoice
+        </a>
+
+        <form asp-action="Delete" asp-route-id="@invoice.Id" method="post" class="d-inline" data-confirm="Delete invoice @Model.InvoiceNumber? This action cannot be undone." data-confirm-title="Delete Invoice" data-confirm-button="Delete" data-confirm-style="danger">
+            <button type="submit" class="btn btn-sm btn-outline-danger">
+                <i class="bi bi-trash"></i>
+                Delete
+            </button>
+        </form>
+
+        @if (string.Equals(status, "Unpaid", StringComparison.OrdinalIgnoreCase))
+        {
+            <form asp-action="MarkAsPaid" asp-route-id="@invoice.Id" method="post" class="d-inline" data-confirm="Mark invoice @Model.InvoiceNumber as paid? This will record the payment date." data-confirm-title="Mark as Paid" data-confirm-button="Mark as Paid" data-confirm-style="primary">
+                <button type="submit" class="btn btn-sm btn-outline-success">
+                    <i class="bi bi-check2-circle"></i>
+                    Mark as Paid
+                </button>
+            </form>
+        }
+
+        <button type="button" class="btn btn-sm btn-primary" onclick="window.print()">
+            <i class="bi bi-printer"></i>
+            Print Receipt
+        </button>
+    </div>
+</div>
+
+<div class="card invoice-receipt" id="invoiceReceipt">
+    <div class="card-body p-4 p-lg-5">
+        <div class="invoice-receipt-head">
+            <div class="invoice-brand">
+                <img src="~/images/logo.svg" alt="Clinic Management" class="invoice-logo" />
+                <div>
+                    <div class="invoice-clinic-name">Clinic Management</div>
+                    <div class="invoice-clinic-sub">Official Payment Receipt</div>
+                </div>
+            </div>
+
+            <div class="invoice-receipt-meta">
+                <div class="invoice-receipt-number">@Model.InvoiceNumber</div>
+                <div class="mt-1">
+                    <span class="badge @StatusBadgeClass(status)">@status</span>
+                </div>
+                <div class="invoice-receipt-date">
+                    Issued @invoice.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")
+                </div>
+                @if (invoice.PaidAt.HasValue)
+                {
+                    <div class="invoice-receipt-date">
+                        Paid @invoice.PaidAt.Value.ToLocalTime().ToString("dd MMM yyyy, HH:mm")
+                    </div>
+                }
+            </div>
+        </div>
+
+        <hr class="invoice-receipt-divider" />
+
+        <div class="row g-4 invoice-receipt-info">
+            <div class="col-md-6">
+                <div class="invoice-info-label">Billed To</div>
+                <div class="invoice-info-name">@(Model.Patient?.FullName ?? "Unknown patient")</div>
+                @if (Model.Patient != null)
+                {
+                    @if (!string.IsNullOrWhiteSpace(Model.Patient.Phone))
+                    {
+                        <div class="invoice-info-line">
+                            <i class="bi bi-telephone"></i>
+                            @Model.Patient.Phone
+                        </div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.Patient.Address))
+                    {
+                        <div class="invoice-info-line">
+                            <i class="bi bi-geo-alt"></i>
+                            @Model.Patient.Address
+                        </div>
+                    }
+                }
+            </div>
+
+            <div class="col-md-6 invoice-visit-info">
+                <div class="invoice-info-label">Visit Details</div>
+                @if (Model.Appointment != null)
+                {
+                    <div class="invoice-info-name">
+                        @Model.Appointment.AppointmentDate.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                    </div>
+                    <div class="invoice-info-line">
+                        <i class="bi bi-person-badge"></i>
+                        @(Model.Doctor?.FullName ?? "Unknown doctor")
+                        @if (!string.IsNullOrWhiteSpace(Model.Doctor?.Specialization))
+                        {
+                            <span class="text-muted">&middot; @Model.Doctor!.Specialization</span>
+                        }
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.Appointment.Reason))
+                    {
+                        <div class="invoice-info-line">
+                            <i class="bi bi-chat-left-text"></i>
+                            @Model.Appointment.Reason
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="invoice-info-line">
+                        <i class="bi bi-exclamation-circle"></i>
+                        Appointment not found
+                    </div>
+                }
+
+                @if (Model.MedicalRecord != null)
+                {
+                    <div class="invoice-info-line mt-2">
+                        <i class="bi bi-journal-medical"></i>
+                        Diagnosis: @Model.MedicalRecord.Diagnosis
+                    </div>
+                }
+                else if (!string.IsNullOrWhiteSpace(invoice.MedicalRecordId))
+                {
+                    <div class="invoice-info-line mt-2">
+                        <i class="bi bi-journal-medical"></i>
+                        Linked medical record not found
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="table-responsive invoice-items-wrap">
+            <table class="table invoice-items-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Description</th>
+                        <th>Details</th>
+                        <th class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="fw-semibold">Consultation</td>
+                        <td>
+                            @(Model.Doctor != null
+                                ? $"{Model.Doctor.FullName} · {Model.Doctor.Specialization}"
+                                : "Consultation service")
+                        </td>
+                        <td class="text-end">$@invoice.ConsultationFee.ToString("0.00")</td>
+                    </tr>
+
+                    @if (itemized.Count > 0)
+                    {
+                        @foreach (var item in itemized)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="invoice-item-name">@item.MedicineName</span>
+                                </td>
+                                <td>
+                                    @item.Dosage
+                                    <span class="text-muted">
+                                        &middot; @item.Quantity &times; $@item.UnitPrice.ToString("0.00")
+                                    </span>
+                                </td>
+                                <td class="text-end">$@item.Subtotal.ToString("0.00")</td>
+                            </tr>
+                        }
+                    }
+                    else if (showMedicineSummaryLine)
+                    {
+                        <tr>
+                            <td class="fw-semibold">Medicines</td>
+                            <td>Prescribed medicines / pharmacy charges</td>
+                            <td class="text-end">$@invoice.MedicineTotal.ToString("0.00")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="invoice-receipt-summary">
+            <div class="invoice-receipt-illustration no-print">
+                <img src="~/images/invoice.svg" alt="Invoice illustration" class="invoice-detail-illustration" />
+            </div>
+
+            <div class="invoice-totals">
+                <div class="invoice-total-line">
+                    <span>Consultation Fee</span>
+                    <span>$@invoice.ConsultationFee.ToString("0.00")</span>
+                </div>
+                <div class="invoice-total-line">
+                    <span>Medicine Total</span>
+                    <span>$@invoice.MedicineTotal.ToString("0.00")</span>
+                </div>
+                <div class="invoice-total-line">
+                    <span>Discount</span>
+                    <span>@(invoice.Discount > 0 ? "-$" : "$")@invoice.Discount.ToString("0.00")</span>
+                </div>
+                <div class="invoice-total-line invoice-grand-line">
+                    <span>Grand Total</span>
+                    <span>$@invoice.GrandTotal.ToString("0.00")</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="invoice-receipt-footer">
+            <div class="invoice-payment-message">
+                @if (string.Equals(status, "Paid", StringComparison.OrdinalIgnoreCase))
+                {
+                    <i class="bi bi-check2-circle"></i>
+                    <span>Payment received. Thank you.</span>
+                }
+                else if (string.Equals(status, "Cancelled", StringComparison.OrdinalIgnoreCase))
+                {
+                    <i class="bi bi-x-circle"></i>
+                    <span>This invoice has been cancelled.</span>
+                }
+                else
+                {
+                    <i class="bi bi-clock-history"></i>
+                    <span>Payment is due. Please settle this invoice at the front desk.</span>
+                }
+            </div>
+            <div class="invoice-footer-note">Generated by Clinic Management System</div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/invoice.css" asp-append-version="true" />
+}

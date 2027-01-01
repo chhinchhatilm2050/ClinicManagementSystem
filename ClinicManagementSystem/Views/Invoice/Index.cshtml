@@ -1,0 +1,123 @@
+@model List<InvoiceListItemViewModel>
+@{
+    ViewData["Title"] = "Invoices";
+    string StatusBadgeClass(string status) => status switch
+    {
+        "Paid" => "badge-paid",
+        "Cancelled" => "badge-cancelled",
+        _ => "badge-unpaid"
+    };
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-pretitle">Billing</div>
+        <h1 class="page-title">Invoices</h1>
+        <p class="page-subtitle">Review billing totals, payment status, and printable receipts.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Create" class="btn btn-sm btn-primary">
+            <i class="bi bi-receipt-cutoff"></i>
+            New Invoice
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <i class="bi bi-receipt"></i>
+            <div class="fw-semibold mb-1">No invoices yet</div>
+            <p class="mb-3">Create an invoice from an appointment or linked medical record to start billing.</p>
+            <a asp-action="Create" class="btn btn-sm btn-primary">
+                <i class="bi bi-plus-lg"></i>
+                New Invoice
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="card-header invoice-toolbar">
+            <span class="invoice-toolbar-title">
+                <i class="bi bi-receipt"></i>
+                Billing Records
+            </span>
+            <span class="invoice-count">
+                <i class="bi bi-receipt-cutoff"></i>
+                @Model.Count @(Model.Count == 1 ? "invoice" : "invoices")
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover" id="invoiceTable">
+                <thead>
+                    <tr>
+                        <th>Invoice</th>
+                        <th>Patient</th>
+                        <th>Appointment</th>
+                        <th class="text-end">Medicine Total</th>
+                        <th class="text-end">Grand Total</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="invoice-number">@item.InvoiceNumber</div>
+                                <div class="invoice-date">@item.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</div>
+                            </td>
+                            <td>
+                                <div class="invoice-person">
+                                    <span class="invoice-avatar"><i class="bi bi-person"></i></span>
+                                    <span class="invoice-patient-name">@item.PatientName</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="invoice-appointment">@item.AppointmentText</span>
+                            </td>
+                            <td class="text-end">$@item.MedicineTotal.ToString("0.00")</td>
+                            <td class="text-end fw-semibold">$@item.GrandTotal.ToString("0.00")</td>
+                            <td>
+                                <span class="badge @StatusBadgeClass(item.Status)">@item.Status</span>
+                            </td>
+                            <td class="text-end">
+                                <div class="invoice-actions">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-success btn-icon" title="View invoice" aria-label="View invoice @item.InvoiceNumber for @item.PatientName">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary btn-icon" title="Edit invoice" aria-label="Edit invoice @item.InvoiceNumber for @item.PatientName">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+                                    @if (item.Status == "Unpaid")
+                                    {
+                                        <form asp-action="MarkAsPaid" asp-route-id="@item.Id" method="post" class="d-inline" data-confirm="Mark invoice @item.InvoiceNumber for @item.PatientName as paid? This will record the payment date." data-confirm-title="Mark as Paid" data-confirm-button="Mark as Paid" data-confirm-style="primary">
+                                            <button type="submit" class="btn btn-sm btn-outline-success btn-icon" title="Mark as paid" aria-label="Mark invoice @item.InvoiceNumber as paid">
+                                                <i class="bi bi-check2-circle"></i>
+                                            </button>
+                                        </form>
+                                    }
+
+                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" data-confirm="Delete invoice @item.InvoiceNumber for @item.PatientName? This action cannot be undone." data-confirm-title="Delete Invoice" data-confirm-button="Delete" data-confirm-style="danger">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger btn-icon" title="Delete invoice" aria-label="Delete invoice @item.InvoiceNumber for @item.PatientName">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/invoice.css" asp-append-version="true" />
+}

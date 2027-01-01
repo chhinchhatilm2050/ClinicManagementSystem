@@ -1,0 +1,44 @@
+@using System.Globalization
+@model PrescriptionRowViewModel
+@{
+    var medicines = ViewData["Medicines"] as List<Medicine> ?? new List<Medicine>();
+    var prefix = $"Prescriptions[{Model.RowKey}]";
+    var selectedMedicine = medicines.FirstOrDefault(m => m.Id == Model.MedicineId);
+    var unitPrice = selectedMedicine != null ? decimal.Round(selectedMedicine.UnitPrice, 2, MidpointRounding.AwayFromZero) : 0m;
+    var quantity = Model.Quantity > 0 ? Model.Quantity : 1;
+    var subtotal = decimal.Round(unitPrice * quantity, 2, MidpointRounding.AwayFromZero);
+}
+
+<tr class="prescription-row">
+    <td>
+        <select name="@(prefix).MedicineId" class="form-select form-select-sm prescription-medicine" aria-label="Medicine">
+            <option value="">Select medicine</option>
+            @foreach (var medicine in medicines)
+            {
+                <option value="@medicine.Id"
+                        data-price="@medicine.UnitPrice.ToString("0.00", CultureInfo.InvariantCulture)"
+                        data-stock="@medicine.StockQuantity"
+                        selected="@(medicine.Id == Model.MedicineId)">
+                    @medicine.Name — $@medicine.UnitPrice.ToString("0.00", CultureInfo.InvariantCulture) (Stock: @medicine.StockQuantity)
+                </option>
+            }
+        </select>
+    </td>
+    <td>
+        <input name="@(prefix).Dosage" value="@Model.Dosage" class="form-control form-control-sm prescription-dosage" placeholder="e.g. 1 tablet twice daily" aria-label="Dosage" />
+    </td>
+    <td>
+        <input name="@(prefix).Quantity" type="number" min="1" step="1" value="@quantity" class="form-control form-control-sm prescription-quantity" aria-label="Quantity" />
+    </td>
+    <td class="text-end">
+        <span class="prescription-unit-price">$@unitPrice.ToString("0.00", CultureInfo.InvariantCulture)</span>
+    </td>
+    <td class="text-end">
+        <span class="prescription-subtotal">$@subtotal.ToString("0.00", CultureInfo.InvariantCulture)</span>
+    </td>
+    <td class="text-end">
+        <button type="button" class="btn btn-sm btn-outline-danger btn-icon js-remove-prescription" title="Remove medicine" aria-label="Remove medicine">
+            <i class="bi bi-trash3"></i>
+        </button>
+    </td>
+</tr>

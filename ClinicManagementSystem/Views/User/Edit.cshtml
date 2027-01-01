@@ -1,0 +1,43 @@
+@model UserViewModel
+@{
+    ViewData["Title"] = "Edit User";
+    var isSelf = string.Equals(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, Model.Id, StringComparison.Ordinal);
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-pretitle">Administration / Users</div>
+        <h1 class="page-title">Edit Staff User</h1>
+        <p class="page-subtitle">Update profile details, role permissions, account status, or reset the password.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Users
+    </a>
+</div>
+
+@if (isSelf)
+{
+    <div class="alert alert-info d-flex align-items-start gap-2" role="alert">
+        <i class="bi bi-info-circle mt-1"></i>
+        <div>This is your own account. Your administrator role and active status are protected to prevent locking yourself out.</div>
+    </div>
+}
+
+<div class="card user-form-card">
+    <div class="card-body">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post" data-submit-once="true">
+            @Html.AntiForgeryToken()
+            <partial name="_UserForm" model="Model" />
+            <div class="user-form-actions">
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-sm btn-primary">
+                    <i class="bi bi-check2-circle"></i> Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/user.css" asp-append-version="true" />
+}

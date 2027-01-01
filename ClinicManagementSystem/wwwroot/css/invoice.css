@@ -1,0 +1,473 @@
+/* Invoice pages */
+.invoice-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.invoice-toolbar-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--app-text);
+  font-weight: 600;
+}
+
+.invoice-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: #f1f4f8;
+  color: #5a6b7d;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.invoice-number {
+  color: var(--app-text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.invoice-date {
+  color: var(--app-muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.invoice-person {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.invoice-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 0.95rem;
+}
+
+.invoice-patient-name {
+  color: var(--app-text);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.invoice-appointment {
+  display: block;
+  max-width: 260px;
+  color: #425466;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.invoice-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+}
+
+.invoice-actions .btn-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+}
+
+.invoice-icon-tile {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 0.9rem;
+}
+
+/* Create form */
+.invoice-input-group .input-group-text {
+  border-color: #dde1e6;
+  background: #f8fafc;
+  color: var(--app-muted);
+  font-size: 0.9rem;
+  border-radius: 8px 0 0 8px;
+}
+
+.invoice-input-group .form-control {
+  border-radius: 0 8px 8px 0;
+}
+
+.invoice-summary-illustration-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 0;
+}
+
+.invoice-summary-illustration {
+  display: block;
+  width: 100%;
+  max-width: 150px;
+  height: auto;
+}
+
+.invoice-summary-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.invoice-summary-label {
+  color: var(--app-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.invoice-summary-value {
+  color: var(--app-text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.invoice-summary-divider {
+  border-top: 1px solid var(--app-border-soft);
+}
+
+.invoice-summary-grand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--app-border-soft);
+}
+
+.invoice-summary-grand-label {
+  color: var(--app-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.invoice-summary-grand-value {
+  color: var(--app-text);
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.invoice-summary-callout {
+  display: flex;
+  gap: 0.55rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 10px;
+  background: var(--app-primary-soft);
+  color: #164a87;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.invoice-summary-callout i {
+  margin-top: 0.1rem;
+}
+
+/* Receipt */
+.invoice-receipt-summary {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-top: 1.25rem;
+}
+
+.invoice-receipt-illustration {
+  display: flex;
+  justify-content: flex-start;
+  flex: 0 0 auto;
+}
+
+.invoice-detail-illustration {
+  display: block;
+  width: 100%;
+  max-width: 170px;
+  height: auto;
+}
+
+.invoice-receipt-summary .invoice-totals {
+  margin-top: 0;
+}
+
+.invoice-receipt {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.invoice-receipt-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.invoice-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.invoice-logo {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.invoice-clinic-name {
+  color: var(--app-text);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.invoice-clinic-sub {
+  color: var(--app-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-top: 0.2rem;
+}
+
+.invoice-receipt-meta {
+  text-align: right;
+}
+
+.invoice-receipt-number {
+  color: var(--app-text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.invoice-receipt-date {
+  color: var(--app-muted);
+  font-size: 0.75rem;
+  margin-top: 0.2rem;
+}
+
+.invoice-receipt-divider {
+  margin: 1.4rem 0;
+  border-color: var(--app-border);
+  opacity: 1;
+}
+
+.invoice-info-label {
+  color: var(--app-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 0.35rem;
+}
+
+.invoice-info-name {
+  color: var(--app-text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.invoice-info-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  color: #425466;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  margin-top: 0.25rem;
+}
+
+.invoice-info-line i {
+  color: var(--app-muted);
+  margin-top: 0.1rem;
+}
+
+.invoice-visit-info {
+  text-align: right;
+}
+
+.invoice-visit-info .invoice-info-line {
+  justify-content: flex-end;
+}
+
+.invoice-items-wrap {
+  margin-top: 1.5rem;
+}
+
+.invoice-items-table {
+  margin-bottom: 0;
+}
+
+.invoice-items-table thead th {
+  border-bottom-width: 1px;
+  background: #f8fafc;
+  color: var(--app-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.invoice-items-table tbody td {
+  padding-top: 0.8rem;
+  padding-bottom: 0.8rem;
+  color: #425466;
+  font-size: 0.86rem;
+  border-color: var(--app-border-soft);
+}
+
+.invoice-item-name {
+  color: var(--app-text);
+  font-weight: 600;
+}
+
+.invoice-totals {
+  width: 100%;
+  max-width: 340px;
+  margin-left: auto;
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.invoice-total-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: #425466;
+  font-size: 0.86rem;
+}
+
+.invoice-grand-line {
+  margin-top: 0.35rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--app-border);
+  color: var(--app-text);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.invoice-receipt-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--app-border-soft);
+}
+
+.invoice-payment-message {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #425466;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.invoice-footer-note {
+  color: var(--app-muted);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 767.98px) {
+  .invoice-visit-info {
+    text-align: left;
+  }
+
+  .invoice-visit-info .invoice-info-line {
+    justify-content: flex-start;
+  }
+
+  .invoice-receipt-meta {
+    text-align: left;
+  }
+
+  .invoice-totals {
+    max-width: none;
+  }
+}
+
+@media print {
+  .page-header,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  .invoice-receipt {
+    max-width: none !important;
+    margin: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .invoice-receipt .card-body {
+    padding: 0 !important;
+  }
+
+  .invoice-receipt .badge {
+    border: 1px solid currentColor;
+    background: transparent !important;
+  }
+
+  .invoice-items-table thead th {
+    background: transparent !important;
+    color: #000 !important;
+    border-color: #bbb !important;
+  }
+
+  .invoice-items-table tbody td,
+  .invoice-receipt-divider,
+  .invoice-grand-line,
+  .invoice-receipt-footer {
+    border-color: #bbb !important;
+    color: #000 !important;
+  }
+
+  .invoice-receipt-divider {
+    opacity: 1 !important;
+  }
+}

@@ -1,0 +1,34 @@
+@model UserViewModel
+@{
+    ViewData["Title"] = "New User";
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-pretitle">Administration / Users</div>
+        <h1 class="page-title">Create Staff User</h1>
+        <p class="page-subtitle">Add a staff account and choose the permissions they should have.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Users
+    </a>
+</div>
+
+<div class="card user-form-card">
+    <div class="card-body">
+        <form asp-action="Create" method="post" data-submit-once="true">
+            @Html.AntiForgeryToken()
+            <partial name="_UserForm" model="Model" />
+            <div class="user-form-actions">
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check2-circle"></i> Create User
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/user.css" asp-append-version="true" />
+}

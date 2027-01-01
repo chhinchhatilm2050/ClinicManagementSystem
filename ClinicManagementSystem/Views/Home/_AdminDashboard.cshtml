@@ -1,0 +1,357 @@
+@model DashboardViewModel
+
+<div class="card dashboard-hero mb-3">
+    <div class="card-body dashboard-hero-body">
+        <div class="dashboard-hero-content">
+            <div class="page-pretitle">Overview</div>
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-subtitle">Welcome back, @Model.StaffName. Here is what is happening at the clinic on @Model.Today.ToString("dd MMMM yyyy").</p>
+            <div class="page-actions dashboard-hero-actions">
+                <a asp-controller="Patient" asp-action="Create" class="btn btn-sm btn-primary">
+                    <i class="bi bi-person-plus"></i>
+                    New Patient
+                </a>
+                <a asp-controller="Appointment" asp-action="Create" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-calendar-plus"></i>
+                    New Appointment
+                </a>
+                <a asp-controller="Invoice" asp-action="Create" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-receipt"></i>
+                    New Invoice
+                </a>
+            </div>
+        </div>
+        <div class="dashboard-hero-visual">
+            <img src="~/images/dashboard.svg" alt="Dashboard illustration" class="dashboard-illustration" />
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="Patient" asp-action="Index" class="card h-100 dashboard-stat-card">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                        <div class="dashboard-stat-label">Total Patients</div>
+                        <div class="dashboard-stat-value">@Model.TotalPatients</div>
+                    </div>
+                    <span class="dashboard-stat-visual">
+                        <img src="~/images/dashbaord/user.svg" alt="" class="dashboard-stat-image" />
+                    </span>
+                </div>
+                <div class="dashboard-stat-meta">
+                    <span>Registered patient records</span>
+                    <i class="bi bi-arrow-up-right"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="Appointment" asp-action="Index" class="card h-100 dashboard-stat-card">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                        <div class="dashboard-stat-label">Today's Appointments</div>
+                        <div class="dashboard-stat-value">@Model.TodayAppointments</div>
+                    </div>
+                    <span class="dashboard-stat-visual">
+                        <img src="~/images/appointment.svg" alt="" class="dashboard-stat-image" />
+                    </span>
+                </div>
+                <div class="dashboard-stat-meta">
+                    <span>
+                        @if (Model.TodayAppointments == 0)
+                        {
+                            <text>No appointments scheduled today</text>
+                        }
+                        else
+                        {
+                            <text>@Model.TodayScheduledAppointments scheduled · @Model.TodayCompletedAppointments completed</text>
+                        }
+                    </span>
+                    <i class="bi bi-arrow-up-right"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="Medicine" asp-action="Index" class="card h-100 dashboard-stat-card">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                        <div class="dashboard-stat-label">Low-Stock Medicines</div>
+                        <div class="dashboard-stat-value">@Model.LowStockMedicines</div>
+                    </div>
+                    <span class="dashboard-stat-visual">
+                        <img src="~/images/medicine.svg" alt="" class="dashboard-stat-image" />
+                    </span>
+                </div>
+                <div class="dashboard-stat-meta">
+                    <span>@(Model.LowStockMedicines == 0 ? "Stock levels are healthy" : "At or below reorder level")</span>
+                    <i class="bi bi-arrow-up-right"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="Invoice" asp-action="Index" class="card h-100 dashboard-stat-card">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                        <div class="dashboard-stat-label">Unpaid Invoices</div>
+                        <div class="dashboard-stat-value">@Model.UnpaidInvoices</div>
+                    </div>
+                    <span class="dashboard-stat-visual">
+                        <img src="~/images/invoice.svg" alt="" class="dashboard-stat-image" />
+                    </span>
+                </div>
+                <div class="dashboard-stat-meta">
+                    <span>@Model.TotalInvoices @(Model.TotalInvoices == 1 ? "invoice" : "invoices") · $@Model.TotalInvoicesAmount.ToString("0.00") billed</span>
+                    <i class="bi bi-arrow-up-right"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-8">
+        <partial name="_TodayAppointmentsCard" model="Model" />
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="dashboard-icon-tile"><i class="bi bi-lightning-charge"></i></span>
+                    Quick Actions
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="dashboard-quick-actions">
+                    <a asp-controller="User" asp-action="Index" class="dashboard-quick-action">
+                        <span class="dashboard-quick-action-icon tone-red"><i class="bi bi-people"></i></span>
+                        <span>Manage Users</span>
+                    </a>
+                    <a asp-controller="Report" asp-action="Index" class="dashboard-quick-action">
+                        <span class="dashboard-quick-action-icon tone-purple"><i class="bi bi-bar-chart-line"></i></span>
+                        <span>Reports</span>
+                    </a>
+                    <a asp-controller="Patient" asp-action="Create" class="dashboard-quick-action">
+                        <span class="dashboard-quick-action-icon tone-blue"><i class="bi bi-person-plus"></i></span>
+                        <span>New Patient</span>
+                    </a>
+                    <a asp-controller="Appointment" asp-action="Create" class="dashboard-quick-action">
+                        <span class="dashboard-quick-action-icon tone-amber"><i class="bi bi-calendar-plus"></i></span>
+                        <span>New Appointment</span>
+                    </a>
+                    <a asp-controller="MedicalRecord" asp-action="Create" class="dashboard-quick-action">
+                        <span class="dashboard-quick-action-icon tone-purple"><i class="bi bi-journal-medical"></i></span>
+                        <span>New Consultation</span>
+                    </a>
+                    <a asp-controller="Invoice" asp-action="Create" class="dashboard-quick-action">
+                        <span class="dashboard-quick-action-icon tone-green"><i class="bi bi-receipt"></i></span>
+                        <span>New Invoice</span>
+                    </a>
+                    <a asp-controller="Medicine" asp-action="Create" class="dashboard-quick-action">
+                        <span class="dashboard-quick-action-icon tone-teal"><i class="bi bi-capsule"></i></span>
+                        <span>Add Medicine</span>
+                    </a>
+                    <a asp-controller="Doctor" asp-action="Create" class="dashboard-quick-action">
+                        <span class="dashboard-quick-action-icon tone-blue"><i class="bi bi-person-badge"></i></span>
+                        <span>Add Doctor</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="dashboard-icon-tile"><i class="bi bi-cash-coin"></i></span>
+                    Revenue Snapshot
+                </span>
+                <span class="dashboard-card-note">@Model.TotalInvoices @(Model.TotalInvoices == 1 ? "billable invoice" : "billable invoices")</span>
+            </div>
+            <div class="card-body">
+                <div class="dashboard-revenue-grid">
+                    <div class="dashboard-revenue-item">
+                        <span class="dashboard-revenue-label">Consultation Fees</span>
+                        <span class="dashboard-revenue-value">$@Model.ConsultationRevenue.ToString("0.00")</span>
+                    </div>
+                    <div class="dashboard-revenue-item">
+                        <span class="dashboard-revenue-label">Medicine Revenue</span>
+                        <span class="dashboard-revenue-value">$@Model.MedicineRevenue.ToString("0.00")</span>
+                    </div>
+                    <div class="dashboard-revenue-item">
+                        <span class="dashboard-revenue-label">Discounts</span>
+                        <span class="dashboard-revenue-value">-$@Model.DiscountsTotal.ToString("0.00")</span>
+                    </div>
+                    <div class="dashboard-revenue-item is-highlight">
+                        <span class="dashboard-revenue-label">Net Billed</span>
+                        <span class="dashboard-revenue-value">$@Model.NetRevenue.ToString("0.00")</span>
+                    </div>
+                    <div class="dashboard-revenue-item">
+                        <span class="dashboard-revenue-label">Collected Payments</span>
+                        <span class="dashboard-revenue-value">$@Model.PaidInvoicesTotal.ToString("0.00")</span>
+                    </div>
+                    <div class="dashboard-revenue-item">
+                        <span class="dashboard-revenue-label">Outstanding Balance</span>
+                        <span class="dashboard-revenue-value">$@Model.UnpaidInvoicesTotal.ToString("0.00")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="dashboard-icon-tile"><i class="bi bi-people"></i></span>
+                    Staff Summary
+                </span>
+                <span class="dashboard-card-note">@Model.ActiveStaff active of @Model.TotalStaff</span>
+            </div>
+            <div class="card-body">
+                <div class="dashboard-staff-stats">
+                    <span class="dashboard-staff-stat"><i class="bi bi-shield-lock"></i><strong>@Model.AdminStaffCount</strong> Admin</span>
+                    <span class="dashboard-staff-stat"><i class="bi bi-person-badge"></i><strong>@Model.DoctorStaffCount</strong> Doctor</span>
+                    <span class="dashboard-staff-stat"><i class="bi bi-headset"></i><strong>@Model.ReceptionistStaffCount</strong> Reception</span>
+                    <span class="dashboard-staff-stat"><i class="bi bi-cash-stack"></i><strong>@Model.CashierStaffCount</strong> Cashier</span>
+                </div>
+
+                @if (Model.StaffMembers.Count == 0)
+                {
+                    <div class="dashboard-staff-empty">No staff accounts yet.</div>
+                }
+                else
+                {
+                    <div class="dashboard-staff-list">
+                        @foreach (var staff in Model.StaffMembers)
+                        {
+                            <a asp-controller="User" asp-action="Details" asp-route-id="@staff.Id" class="dashboard-staff-item">
+                                <span class="dashboard-staff-avatar"><i class="bi bi-person"></i></span>
+                                <span class="dashboard-staff-main">
+                                    <span class="dashboard-staff-name">@staff.FullName</span>
+                                    <span class="dashboard-staff-handle">@@@staff.Username</span>
+                                </span>
+                                <span class="dashboard-staff-meta">
+                                    <span class="@staff.RoleBadgeClass">@staff.Role</span>
+                                    @if (staff.IsActive)
+                                    {
+                                        <span class="badge badge-active">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-inactive">Inactive</span>
+                                    }
+                                </span>
+                            </a>
+                        }
+                    </div>
+                }
+
+                <a asp-controller="User" asp-action="Index" class="btn btn-sm btn-outline-secondary w-100 mt-3">
+                    <i class="bi bi-people"></i> Manage Users
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="dashboard-icon-tile"><i class="bi bi-activity"></i></span>
+                    Recent Activity
+                </span>
+                <span class="dashboard-card-note">Latest clinic updates</span>
+            </div>
+
+            @if (Model.RecentActivity.Count == 0)
+            {
+                <div class="empty-state">
+                    <i class="bi bi-activity"></i>
+                    <div class="fw-semibold mb-1">No recent activity</div>
+                    <p class="mb-0">New patients, appointments, consultations, and invoices will appear here.</p>
+                </div>
+            }
+            else
+            {
+                <div class="dashboard-activity-list">
+                    @foreach (var item in Model.RecentActivity)
+                    {
+                        <a href="@item.Url" class="dashboard-activity-item">
+                            <span class="dashboard-activity-icon @item.ToneClass">
+                                <i class="@item.IconClass"></i>
+                            </span>
+                            <span class="dashboard-activity-main">
+                                <span class="dashboard-activity-title">
+                                    <span>@item.Title</span>
+                                    @if (!string.IsNullOrWhiteSpace(item.BadgeText))
+                                    {
+                                        <span class="badge @item.BadgeClass">@item.BadgeText</span>
+                                    }
+                                </span>
+                                <span class="dashboard-activity-desc">@item.Description</span>
+                            </span>
+                            <span class="dashboard-activity-time">
+                                @item.Timestamp.ToLocalTime().ToString("dd MMM yyyy, HH:mm")
+                            </span>
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="dashboard-icon-tile"><i class="bi bi-exclamation-triangle"></i></span>
+                    Low-Stock Alerts
+                </span>
+                <span class="dashboard-card-note">@Model.LowStockMedicines @(Model.LowStockMedicines == 1 ? "item" : "items")</span>
+            </div>
+
+            @if (Model.LowStockMedicineItems.Count == 0)
+            {
+                <div class="empty-state">
+                    <i class="bi bi-check2-circle"></i>
+                    <div class="fw-semibold mb-1">Stock levels are healthy</div>
+                    <p class="mb-0">Medicines at or below their reorder level will appear here.</p>
+                </div>
+            }
+            else
+            {
+                <div class="dashboard-alert-list">
+                    @foreach (var medicine in Model.LowStockMedicineItems)
+                    {
+                        <a asp-controller="Medicine" asp-action="Edit" asp-route-id="@medicine.Id" class="dashboard-alert-item">
+                            <span class="dashboard-activity-icon tone-amber">
+                                <i class="bi bi-capsule"></i>
+                            </span>
+                            <span class="dashboard-alert-main">
+                                <span class="dashboard-alert-title">@medicine.Name</span>
+                                <span class="dashboard-alert-desc">@medicine.StockQuantity in stock · Reorder level @medicine.ReorderLevel</span>
+                            </span>
+                            <span class="badge badge-low-stock">Low Stock</span>
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

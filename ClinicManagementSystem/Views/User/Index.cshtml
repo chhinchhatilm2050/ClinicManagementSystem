@@ -1,0 +1,173 @@
+@using System.Security.Claims
+@model List<User>
+@{
+    ViewData["Title"] = "Users";
+    var currentUserId = ViewData["CurrentUserId"]?.ToString() ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var activeCount = Model.Count(u => u.IsActive);
+
+    string RoleBadgeClass(string? role)
+    {
+        return role switch
+        {
+            "Admin" => "user-role-badge role-admin",
+            "Doctor" => "user-role-badge role-doctor",
+            "Cashier" => "user-role-badge role-cashier",
+            _ => "user-role-badge role-receptionist"
+        };
+    }
+
+    string RoleIcon(string? role)
+    {
+        return role switch
+        {
+            "Admin" => "bi-shield-lock",
+            "Doctor" => "bi-person-badge",
+            "Cashier" => "bi-cash-stack",
+            _ => "bi-headset"
+        };
+    }
+}
+
+<div class="page-header">
+    <div>
+        <div class="page-pretitle">Administration</div>
+        <h1 class="page-title">Staff Users</h1>
+        <p class="page-subtitle">Manage clinic staff accounts, roles, password resets, and account access.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-sm btn-primary">
+        <i class="bi bi-person-plus"></i> New User
+    </a>
+</div>
+
+<div class="card user-card">
+    @if (Model.Count == 0)
+    {
+        <div class="card-body">
+            <div class="empty-state">
+                <span class="empty-state-icon"><i class="bi bi-people"></i></span>
+                <h2 class="empty-state-title">No staff accounts yet</h2>
+                <p class="empty-state-text">Create the first user account to give a staff member access to the clinic system.</p>
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class="bi bi-person-plus"></i> Create User
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card-header user-toolbar">
+            <span class="user-toolbar-title"><i class="bi bi-people"></i> Staff Accounts</span>
+            <span class="user-toolbar-meta"><i class="bi bi-person-check"></i> @activeCount active of @Model.Count total</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="userTable">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        var isSelf = string.Equals(user.Id, currentUserId, StringComparison.Ordinal);
+                        <tr>
+                            <td>
+                                <div class="user-identity">
+                                    <span class="user-avatar @(user.IsActive ? "" : "is-inactive")">
+                                        <i class="bi @RoleIcon(user.Role)"></i>
+                                    </span>
+                                    <div>
+                                        <div class="user-name">
+                                            @user.FullName
+                                            @if (isSelf)
+                                            {
+                                                <span class="user-you-badge">You</span>
+                                            }
+                                        </div>
+                                        <div class="user-handle">@@@user.Username</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <a href="mailto:@user.Email" class="user-email">@user.Email</a>
+                            </td>
+                            <td>
+                                <span class="@RoleBadgeClass(user.Role)">
+                                    <i class="bi @RoleIcon(user.Role)"></i>
+                                    @user.Role
+                                </span>
+                            </td>
+                            <td>
+                                @if (user.IsActive)
+                                {
+                                    <span class="badge badge-active">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-inactive">Inactive</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="user-actions">
+                                    <a asp-action="Details" asp-route-id="@user.Id" class="btn btn-sm btn-outline-secondary" title="Preview user">
+                                        <i class="bi bi-eye"></i> 
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@user.Id" class="btn btn-sm btn-outline-primary" title="Edit user">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    @if (isSelf)
+                                    {
+                                        <span class="badge badge-active user-current-badge" title="You cannot deactivate or delete your own account">
+                                            <i class="bi bi-shield-check"></i> Current
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        var toggleConfirm = user.IsActive
+                                            ? $"Deactivate {user.FullName}? They will no longer be able to sign in."
+                                            : $"Reactivate {user.FullName}? They will be able to sign in again.";
+                                        var toggleTitle = user.IsActive ? "Deactivate User" : "Activate User";
+                                        var toggleButton = user.IsActive ? "Deactivate" : "Activate";
+
+                                        <form asp-action="ToggleActive" asp-route-id="@user.Id" method="post" class="d-inline" data-submit-once="true"
+                                              data-confirm="@toggleConfirm" data-confirm-title="@toggleTitle" data-confirm-button="@toggleButton">
+                                            @Html.AntiForgeryToken()
+                                            @if (user.IsActive)
+                                            {
+                                                <button type="submit" class="btn btn-sm btn-outline-danger user-status-toggle is-active" title="Deactivate user">
+                                                    <i class="bi bi-person-slash"></i>
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button type="submit" class="btn btn-sm btn-outline-success user-status-toggle is-inactive" title="Activate user">
+                                                    <i class="bi bi-person-check"></i>
+                                                </button>
+                                            }
+                                        </form>
+                                        <form asp-action="Delete" asp-route-id="@user.Id" method="post" class="d-inline" data-submit-once="true"
+                                              data-confirm="Delete @user.FullName (@user.Username)? This permanently removes their staff account."
+                                              data-confirm-title="Delete User" data-confirm-button="Delete User" data-confirm-style="danger">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger user-delete-btn" title="Delete user">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/user.css" asp-append-version="true" />
+}

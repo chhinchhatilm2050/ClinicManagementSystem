@@ -1,0 +1,95 @@
+@model UserViewModel
+@{
+    var isEdit = !string.IsNullOrEmpty(Model.Id);
+    var roleOptions = new[]
+    {
+        (Value: "Admin", Label: "Administrator", Icon: "bi-shield-lock", Description: "Full access, including staff accounts and all clinic modules."),
+        (Value: "Doctor", Label: "Doctor", Icon: "bi-person-badge", Description: "Appointments, medical records, prescriptions, and pharmacy view access."),
+        (Value: "Receptionist", Label: "Receptionist", Icon: "bi-headset", Description: "Patients, doctors view, and appointment scheduling."),
+        (Value: "Cashier", Label: "Cashier", Icon: "bi-cash-stack", Description: "Invoices, payments, and read-only medical record access for billing.")
+    };
+}
+
+<div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="FullName" class="form-label"></label>
+        <input asp-for="FullName" class="form-control" autocomplete="name" placeholder="e.g. Dr. Amina Yusuf" />
+        <span asp-validation-for="FullName" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" type="email" class="form-control" autocomplete="email" placeholder="name@clinic.local" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Username" class="form-label"></label>
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-at"></i></span>
+            <input asp-for="Username" class="form-control" autocomplete="username" placeholder="username" />
+        </div>
+        <span asp-validation-for="Username" class="text-danger small"></span>
+        <div class="form-hint">Letters, numbers, dots, underscores, and hyphens only.</div>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Account Status</label>
+        <div class="form-check form-switch user-status-switch">
+            <input asp-for="IsActive" class="form-check-input" role="switch" />
+            <label asp-for="IsActive" class="form-check-label">Allow this user to sign in</label>
+        </div>
+        <span asp-validation-for="IsActive" class="text-danger small"></span>
+        @if (isEdit)
+        {
+            <div class="form-hint">Inactive users are blocked from signing in but their records remain intact.</div>
+        }
+    </div>
+</div>
+
+<div class="user-form-section">
+    <div class="user-form-section-title">Role &amp; Permissions</div>
+    <div class="user-role-grid">
+        @foreach (var option in roleOptions)
+        {
+            <label class="user-role-option">
+                <input type="radio" asp-for="Role" value="@option.Value" class="user-role-radio" />
+                <span class="user-role-option-body">
+                    <span class="user-role-option-icon role-@option.Value.ToLowerInvariant()">
+                        <i class="bi @option.Icon"></i>
+                    </span>
+                    <span class="user-role-option-text">
+                        <span class="user-role-option-title">@option.Label</span>
+                        <span class="user-role-option-desc">@option.Description</span>
+                    </span>
+                </span>
+            </label>
+        }
+    </div>
+    <span asp-validation-for="Role" class="text-danger small"></span>
+</div>
+
+<div class="user-form-section">
+    <div class="user-form-section-title">@(isEdit ? "Reset Password" : "Account Password")</div>
+    @if (isEdit)
+    {
+        <div class="form-hint mb-2">Leave both password fields blank to keep the current password.</div>
+    }
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="Password" class="form-label"></label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-key"></i></span>
+                <input asp-for="Password" class="form-control" autocomplete="new-password" placeholder="@(isEdit ? "New password (optional)" : "Minimum 8 characters")" />
+            </div>
+            <span asp-validation-for="Password" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ConfirmPassword" class="form-label"></label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-shield-lock"></i></span>
+                <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="Repeat the password" />
+            </div>
+            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+        </div>
+    </div>
+</div>

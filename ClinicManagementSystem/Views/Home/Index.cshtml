@@ -1,8 +1,28 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var isAdmin = string.Equals(Model.Role, "Admin", StringComparison.OrdinalIgnoreCase);
+    var isDoctor = string.Equals(Model.Role, "Doctor", StringComparison.OrdinalIgnoreCase);
+    var isCashier = string.Equals(Model.Role, "Cashier", StringComparison.OrdinalIgnoreCase);
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@if (isAdmin)
+{
+    <partial name="_AdminDashboard" model="Model" />
+}
+else if (isDoctor)
+{
+    <partial name="_DoctorDashboard" model="Model" />
+}
+else if (isCashier)
+{
+    <partial name="_CashierDashboard" model="Model" />
+}
+else
+{
+    <partial name="_ReceptionistDashboard" model="Model" />
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+}
