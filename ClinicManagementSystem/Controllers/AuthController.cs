@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using ClinicManagementSystem.Models;
+using ClinicManagementSystem.Models.ViewModels;
 using ClinicManagementSystem.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;

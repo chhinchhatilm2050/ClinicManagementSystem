@@ -38,10 +38,21 @@
                                 <span asp-validation-for="DoctorId" class="text-danger"></span>
                             </div>
 
-                            <div class="col-12">
+                            <div class="col-sm-7">
                                 <label asp-for="AppointmentDate" class="form-label"></label>
                                 <input asp-for="AppointmentDate" type="datetime-local" class="form-control" asp-format="{0:yyyy-MM-ddTHH:mm}" />
                                 <span asp-validation-for="AppointmentDate" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-sm-5">
+                                <label asp-for="DurationMinutes" class="form-label"></label>
+                                <select asp-for="DurationMinutes" class="form-select" aria-label="Appointment duration">
+                                    @foreach (var duration in AppointmentViewModel.DurationOptions)
+                                    {
+                                        <option value="@duration" selected="@(Model.DurationMinutes == duration)">@duration minutes</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="DurationMinutes" class="text-danger"></span>
                             </div>
                         </div>
                     </div>
@@ -52,6 +63,25 @@
                             <textarea asp-for="Reason" rows="4" class="form-control flex-grow-1" placeholder="e.g. Fever, follow-up checkup, blood pressure review"></textarea>
                             <span asp-validation-for="Reason" class="text-danger"></span>
                         </div>
+                    </div>
+                </div>
+
+                <div class="appointment-slots-panel" id="appointmentSlots"
+                     data-slots-url="@Url.Action("GetBookedSlots", "Appointment")"
+                     data-exclude-id="@Model.Id">
+                    <div class="appointment-slots-header">
+                        <span class="appointment-slots-title">
+                            <span class="appointment-icon-tile"><i class="bi bi-clock-history"></i></span>
+                            <span>Doctor Time Slots</span>
+                            <span class="appointment-slots-hours">08:00–17:00</span>
+                        </span>
+                        <span class="appointment-slots-status" id="appointmentSlotsStatus">Select doctor and date</span>
+                    </div>
+
+                    <div class="appointment-slots-grid" id="appointmentSlotsGrid" aria-live="polite"></div>
+                    <div class="appointment-slots-booked" id="appointmentSlotsBooked"></div>
+                    <div class="appointment-slots-message" id="appointmentSlotsMessage">
+                        Choose a doctor and date to see open and booked slots.
                     </div>
                 </div>
 
@@ -73,7 +103,7 @@
                     <div class="col-md-6">
                         <div class="appointment-callout">
                             <i class="bi bi-person-badge"></i>
-                            <span>Doctors marked <strong>Unavailable</strong> are shown in the doctor list with a note.</span>
+                            <span>Only <strong>Available</strong> doctors can be selected for new appointments.</span>
                         </div>
                     </div>
 
@@ -87,7 +117,14 @@
                     <div class="col-md-6">
                         <div class="appointment-callout">
                             <i class="bi bi-shield-check"></i>
-                            <span>A doctor cannot have two active appointments at the same date and time.</span>
+                            <span>A doctor cannot have overlapping active appointments.</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="appointment-callout">
+                            <i class="bi bi-hand-index-thumb"></i>
+                            <span>Click an open time slot to fill the appointment date and time.</span>
                         </div>
                     </div>
                 </div>

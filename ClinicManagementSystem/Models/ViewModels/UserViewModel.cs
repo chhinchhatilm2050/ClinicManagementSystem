@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ClinicManagementSystem.Models
+namespace ClinicManagementSystem.Models.ViewModels
 {
     public class UserViewModel
     {

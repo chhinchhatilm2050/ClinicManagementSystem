@@ -1,4 +1,6 @@
+using System.Text.RegularExpressions;
 using ClinicManagementSystem.Models;
+using ClinicManagementSystem.Models.ViewModels;
 using ClinicManagementSystem.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -22,24 +24,36 @@ namespace ClinicManagementSystem.Controllers
         private IMongoCollection<MedicalRecord> MedicalRecords => _db.GetCollection<MedicalRecord>("medical_records");
         private IMongoCollection<Invoice> Invoices => _db.GetCollection<Invoice>("invoices");
 
-        public async Task<IActionResult> Index(string? search)
+        public async Task<IActionResult> Index(string? search, int? page, int? pageSize)
         {
-            var patients = await Patients
-                .Find(_ => true)
-                .SortBy(p => p.FullName)
-                .ToListAsync();
-
             var term = search?.Trim();
+            var filter = Builders<Patient>.Filter.Empty;
+
             if (!string.IsNullOrWhiteSpace(term))
             {
+                var termPattern = new BsonRegularExpression(Regex.Escape(term), "i");
+                var conditions = new List<FilterDefinition<Patient>>
+                {
+                    Builders<Patient>.Filter.Regex(p => p.FullName, termPattern),
+                    Builders<Patient>.Filter.Regex(p => p.Phone, termPattern)
+                };
+
                 var digits = new string(term.Where(char.IsDigit).ToArray());
-                patients = patients
-                    .Where(p =>
-                        p.FullName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-                        p.Phone.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-                        (digits.Length > 0 && new string(p.Phone.Where(char.IsDigit).ToArray()).Contains(digits)))
-                    .ToList();
+                if (digits.Length > 0)
+                {
+                    var digitPattern = new BsonRegularExpression(
+                        string.Join("\\D*", digits.Select(d => Regex.Escape(d.ToString()))),
+                        "i");
+                    conditions.Add(Builders<Patient>.Filter.Regex(p => p.Phone, digitPattern));
+                }
+
+                filter = Builders<Patient>.Filter.Or(conditions);
             }
+
+            var sort = Builders<Patient>.Sort
+                .Ascending(p => p.FullName)
+                .Ascending(p => p.Id);
+            var patients = await PaginationService.GetPagedAsync(Patients, filter, sort, page, pageSize);
 
             ViewData["Search"] = term;
             return View(patients);

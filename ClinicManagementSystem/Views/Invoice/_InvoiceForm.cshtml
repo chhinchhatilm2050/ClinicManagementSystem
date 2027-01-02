@@ -1,8 +1,8 @@
 @using System.Globalization
-@model InvoiceViewModel
+@model ClinicManagementSystem.Models.ViewModels.InvoiceViewModel;
 @{
-    var appointments = ViewBag.Appointments as List<AppointmentBillingOptionViewModel> ?? new List<AppointmentBillingOptionViewModel>();
-    var medicalRecords = ViewBag.MedicalRecords as List<MedicalRecordBillingOptionViewModel> ?? new List<MedicalRecordBillingOptionViewModel>();
+    var appointments = ViewBag.Appointments as List<ClinicManagementSystem.Models.ViewModels.AppointmentBillingOptionViewModel> ?? new List<ClinicManagementSystem.Models.ViewModels.AppointmentBillingOptionViewModel>();
+    var medicalRecords = ViewBag.MedicalRecords as List<ClinicManagementSystem.Models.ViewModels.MedicalRecordBillingOptionViewModel> ?? new List<ClinicManagementSystem.Models.ViewModels.MedicalRecordBillingOptionViewModel>();
     var patientCount = (int)(ViewBag.PatientCount ?? 0);
     var doctorCount = (int)(ViewBag.DoctorCount ?? 0);
     var appointmentCount = (int)(ViewBag.AppointmentCount ?? 0);

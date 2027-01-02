@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using ClinicManagementSystem.Models;
+using ClinicManagementSystem.Models.ViewModels;
 using MongoDB.Bson;
 using MongoDB.Driver;
 

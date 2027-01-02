@@ -1,5 +1,5 @@
 @using System.Globalization
-@model PrescriptionRowViewModel
+@model ClinicManagementSystem.Models.ViewModels.PrescriptionRowViewModel;
 @{
     var medicines = ViewData["Medicines"] as List<Medicine> ?? new List<Medicine>();
     var prefix = $"Prescriptions[{Model.RowKey}]";

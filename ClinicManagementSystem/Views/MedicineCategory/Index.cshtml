@@ -3,17 +3,22 @@
     ViewData["Title"] = "Medicine Categories";
 }
 
-<div class="page-header">
-    <div>
-        <div class="page-pretitle">Pharmacy</div>
-        <h1 class="page-title">Medicine Categories</h1>
-        <p class="page-subtitle">Organize medicines into clear groups and control which categories are active.</p>
-    </div>
-    <div class="page-actions">
-        <a asp-action="Create" class="btn btn-sm btn-primary">
-            <i class="bi bi-tags"></i>
-            New Category
-        </a>
+<div class="card module-hero mb-3">
+    <div class="card-body module-hero-body">
+        <div class="module-hero-visual">
+            <img src="~/images/medicinecategory.svg" alt="Medicine categories illustration" class="module-hero-illustration" />
+        </div>
+        <div class="module-hero-content">
+            <div class="page-pretitle">Pharmacy</div>
+            <h1 class="page-title">Medicine Categories</h1>
+            <p class="page-subtitle">Organize medicines into clear groups and control which categories are active.</p>
+        </div>
+        <div class="module-hero-actions">
+            <a asp-action="Create" class="btn btn-sm btn-primary">
+                <i class="bi bi-tags"></i>
+                New Category
+            </a>
+        </div>
     </div>
 </div>
 

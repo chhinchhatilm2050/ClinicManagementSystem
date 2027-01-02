@@ -12,7 +12,9 @@ builder.Services.Configure<MongoDbSettings>(
     builder.Configuration.GetSection("MongoDbSettings"));
 builder.Services.AddSingleton<MongoDbService>();
 builder.Services.AddSingleton<DbSeeder>();
+builder.Services.AddSingleton<MongoIndexInitializer>();
 builder.Services.AddSingleton<UserService>();
+builder.Services.AddSingleton<ReportService>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -33,6 +35,15 @@ builder.Services.AddAuthorization(options =>
 });
 
 var app = builder.Build();
+
+try
+{
+    await app.Services.GetRequiredService<MongoIndexInitializer>().EnsureIndexesAsync();
+}
+catch (Exception ex)
+{
+    app.Logger.LogError(ex, "MongoDB index initialization failed. Check that MongoDB is running.");
+}
 
 try
 {

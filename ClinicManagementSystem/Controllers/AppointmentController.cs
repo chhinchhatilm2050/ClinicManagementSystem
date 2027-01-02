@@ -1,4 +1,6 @@
+using System.Globalization;
 using ClinicManagementSystem.Models;
+using ClinicManagementSystem.Models.ViewModels;
 using ClinicManagementSystem.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -23,19 +25,35 @@ namespace ClinicManagementSystem.Controllers
         private IMongoCollection<Doctor> Doctors => _db.GetCollection<Doctor>("doctors");
         private IMongoCollection<MedicalRecord> MedicalRecords => _db.GetCollection<MedicalRecord>("medical_records");
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? status, int? page, int? pageSize)
         {
-            var appointments = await Appointments
-                .Find(_ => true)
-                .SortByDescending(a => a.AppointmentDate)
-                .ToListAsync();
+            var normalizedStatus = NormalizeStatus(status);
+            var filter = normalizedStatus == null
+                ? FilterDefinition<Appointment>.Empty
+                : Builders<Appointment>.Filter.Eq(a => a.Status, normalizedStatus);
+            var sort = Builders<Appointment>.Sort
+                .Descending(a => a.AppointmentDate)
+                .Ascending(a => a.Id);
+            var pagedAppointments = await PaginationService.GetPagedAsync(Appointments, filter, sort, page, pageSize);
 
-            var patients = await Patients
-                .Find(_ => true)
-                .ToListAsync();
-            var doctors = await Doctors
-                .Find(_ => true)
-                .ToListAsync();
+            var appointments = pagedAppointments.Items;
+            var patientIds = appointments
+                .Select(a => a.PatientId)
+                .Where(id => !string.IsNullOrWhiteSpace(id))
+                .Distinct()
+                .ToList();
+            var doctorIds = appointments
+                .Select(a => a.DoctorId)
+                .Where(id => !string.IsNullOrWhiteSpace(id))
+                .Distinct()
+                .ToList();
+
+            var patients = patientIds.Count == 0
+                ? new List<Patient>()
+                : await Patients.Find(Builders<Patient>.Filter.In(p => p.Id, patientIds)).ToListAsync();
+            var doctors = doctorIds.Count == 0
+                ? new List<Doctor>()
+                : await Doctors.Find(Builders<Doctor>.Filter.In(d => d.Id, doctorIds)).ToListAsync();
 
             var patientNames = patients.ToDictionary(p => p.Id, p => p.FullName);
             var doctorsById = doctors.ToDictionary(d => d.Id);
@@ -50,12 +68,76 @@ namespace ClinicManagementSystem.Controllers
                     DoctorName = doctor?.FullName ?? "Unknown doctor",
                     DoctorSpecialization = doctor?.Specialization ?? string.Empty,
                     AppointmentDate = a.AppointmentDate,
+                    DurationMinutes = AppointmentViewModel.NormalizeDuration(a.DurationMinutes),
                     Reason = a.Reason,
                     Status = string.IsNullOrWhiteSpace(a.Status) ? "Scheduled" : a.Status
                 };
             }).ToList();
 
-            return View(rows);
+            ViewData["Status"] = normalizedStatus;
+            return View(pagedAppointments.Map(rows));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetBookedSlots(string? doctorId, string? date, string? excludeId = null)
+        {
+            if (string.IsNullOrWhiteSpace(doctorId) || !ObjectId.TryParse(doctorId, out _))
+            {
+                return BadRequest(new { error = "A valid doctor is required." });
+            }
+
+            if (!DateTime.TryParseExact(date?.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var selectedDate))
+            {
+                return BadRequest(new { error = "A valid date in yyyy-MM-dd format is required." });
+            }
+
+            var doctorExists = await Doctors.Find(d => d.Id == doctorId).AnyAsync();
+            if (!doctorExists)
+            {
+                return NotFound(new { error = "Doctor was not found." });
+            }
+
+            var dayStartLocal = DateTime.SpecifyKind(selectedDate.Date, DateTimeKind.Local);
+            var dayStartUtc = dayStartLocal.ToUniversalTime();
+            var dayEndUtc = dayStartLocal.AddDays(1).ToUniversalTime();
+            var filter = Builders<Appointment>.Filter.Eq(a => a.DoctorId, doctorId)
+                & Builders<Appointment>.Filter.Ne(a => a.Status, "Cancelled")
+                & Builders<Appointment>.Filter.Gte(a => a.AppointmentDate, dayStartUtc)
+                & Builders<Appointment>.Filter.Lt(a => a.AppointmentDate, dayEndUtc);
+
+            if (!string.IsNullOrWhiteSpace(excludeId) && ObjectId.TryParse(excludeId, out _))
+            {
+                filter &= Builders<Appointment>.Filter.Ne(a => a.Id, excludeId);
+            }
+
+            var appointments = await Appointments
+                .Find(filter)
+                .SortBy(a => a.AppointmentDate)
+                .ToListAsync();
+
+            var bookedSlots = appointments.Select(a =>
+            {
+                var localStart = a.AppointmentDate.ToLocalTime();
+                var durationMinutes = AppointmentViewModel.NormalizeDuration(a.DurationMinutes);
+                var localEnd = localStart.AddMinutes(durationMinutes);
+                return new
+                {
+                    id = a.Id,
+                    status = string.IsNullOrWhiteSpace(a.Status) ? "Scheduled" : a.Status,
+                    start = localStart.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture),
+                    end = localEnd.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture),
+                    startTime = localStart.ToString("HH:mm", CultureInfo.InvariantCulture),
+                    endTime = localEnd.ToString("HH:mm", CultureInfo.InvariantCulture),
+                    durationMinutes
+                };
+            }).ToList();
+
+            return Json(new
+            {
+                doctorId,
+                date = selectedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                bookedSlots
+            });
         }
 
         [Authorize(Roles = "Admin,Receptionist")]
@@ -63,7 +145,11 @@ namespace ClinicManagementSystem.Controllers
         public async Task<IActionResult> Create()
         {
             await PopulateSelectionsAsync();
-            return View(new AppointmentViewModel { AppointmentDate = GetDefaultAppointmentTime() });
+            return View(new AppointmentViewModel
+            {
+                AppointmentDate = GetDefaultAppointmentTime(),
+                DurationMinutes = AppointmentViewModel.DefaultDurationMinutes
+            });
         }
 
         [Authorize(Roles = "Admin,Receptionist")]
@@ -78,9 +164,10 @@ namespace ClinicManagementSystem.Controllers
             }
 
             var appointmentDateUtc = ToUtc(model.AppointmentDate!.Value);
-            if (await IsDoctorTimeSlotTakenAsync(model.DoctorId, appointmentDateUtc))
+            var conflict = await FindConflictingAppointmentAsync(model.DoctorId, appointmentDateUtc, model.DurationMinutes);
+            if (conflict != null)
             {
-                ModelState.AddModelError(nameof(model.AppointmentDate), "This doctor already has an appointment at the selected time. Please choose a different time.");
+                ModelState.AddModelError(nameof(model.AppointmentDate), BuildConflictMessage(conflict));
                 await PopulateSelectionsAsync();
                 return View(model);
             }
@@ -91,6 +178,7 @@ namespace ClinicManagementSystem.Controllers
                 PatientId = model.PatientId,
                 DoctorId = model.DoctorId,
                 AppointmentDate = appointmentDateUtc,
+                DurationMinutes = model.DurationMinutes,
                 Reason = model.Reason.Trim(),
                 Status = "Scheduled",
                 CreatedAt = DateTime.UtcNow
@@ -112,13 +200,14 @@ namespace ClinicManagementSystem.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            await PopulateSelectionsAsync();
+            await PopulateSelectionsAsync(appointment.DoctorId);
             var model = new AppointmentViewModel
             {
                 Id = appointment.Id,
                 PatientId = appointment.PatientId,
                 DoctorId = appointment.DoctorId,
                 AppointmentDate = appointment.AppointmentDate.ToLocalTime(),
+                DurationMinutes = AppointmentViewModel.NormalizeDuration(appointment.DurationMinutes),
                 Reason = appointment.Reason
             };
 
@@ -136,13 +225,6 @@ namespace ClinicManagementSystem.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            if (!ModelState.IsValid || !await ValidateReferencesAsync(model))
-            {
-                model.Id = id;
-                await PopulateSelectionsAsync();
-                return View(model);
-            }
-
             var existing = await FindAppointmentAsync(id);
             if (existing == null)
             {
@@ -150,18 +232,27 @@ namespace ClinicManagementSystem.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            var appointmentDateUtc = ToUtc(model.AppointmentDate!.Value);
-            if (await IsDoctorTimeSlotTakenAsync(model.DoctorId, appointmentDateUtc, existing.Id))
+            if (!ModelState.IsValid || !await ValidateReferencesAsync(model, existing.DoctorId))
             {
-                ModelState.AddModelError(nameof(model.AppointmentDate), "This doctor already has an appointment at the selected time. Please choose a different time.");
                 model.Id = id;
-                await PopulateSelectionsAsync();
+                await PopulateSelectionsAsync(existing.DoctorId);
+                return View(model);
+            }
+
+            var appointmentDateUtc = ToUtc(model.AppointmentDate!.Value);
+            var conflict = await FindConflictingAppointmentAsync(model.DoctorId, appointmentDateUtc, model.DurationMinutes, existing.Id);
+            if (conflict != null)
+            {
+                ModelState.AddModelError(nameof(model.AppointmentDate), BuildConflictMessage(conflict));
+                model.Id = id;
+                await PopulateSelectionsAsync(existing.DoctorId);
                 return View(model);
             }
 
             existing.PatientId = model.PatientId;
             existing.DoctorId = model.DoctorId;
             existing.AppointmentDate = appointmentDateUtc;
+            existing.DurationMinutes = model.DurationMinutes;
             existing.Reason = model.Reason.Trim();
 
             await Appointments.ReplaceOneAsync(a => a.Id == id, existing);
@@ -219,11 +310,19 @@ namespace ClinicManagementSystem.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            if (!string.Equals(newStatus, "Cancelled", StringComparison.Ordinal) &&
-                await IsDoctorTimeSlotTakenAsync(appointment.DoctorId, appointment.AppointmentDate, appointment.Id))
+            if (!string.Equals(newStatus, "Cancelled", StringComparison.Ordinal))
             {
-                TempData["Error"] = "Cannot update this appointment because the doctor already has another appointment at the same date and time.";
-                return RedirectToAction(nameof(Index));
+                var conflict = await FindConflictingAppointmentAsync(
+                    appointment.DoctorId,
+                    appointment.AppointmentDate,
+                    AppointmentViewModel.NormalizeDuration(appointment.DurationMinutes),
+                    appointment.Id);
+
+                if (conflict != null)
+                {
+                    TempData["Error"] = $"Cannot update this appointment because the doctor already has an appointment from {FormatAppointmentRange(conflict)}.";
+                    return RedirectToAction(nameof(Index));
+                }
             }
 
             appointment.Status = newStatus;
@@ -240,7 +339,7 @@ namespace ClinicManagementSystem.Controllers
                 string.Equals(s, value, StringComparison.OrdinalIgnoreCase));
         }
 
-        private async Task<bool> ValidateReferencesAsync(AppointmentViewModel model)
+        private async Task<bool> ValidateReferencesAsync(AppointmentViewModel model, string? allowedUnavailableDoctorId = null)
         {
             if (string.IsNullOrWhiteSpace(model.PatientId) ||
                 !ObjectId.TryParse(model.PatientId, out _) ||
@@ -249,17 +348,28 @@ namespace ClinicManagementSystem.Controllers
                 ModelState.AddModelError(nameof(model.PatientId), "Selected patient was not found.");
             }
 
-            if (string.IsNullOrWhiteSpace(model.DoctorId) ||
-                !ObjectId.TryParse(model.DoctorId, out _) ||
-                !await Doctors.Find(d => d.Id == model.DoctorId).AnyAsync())
+            if (string.IsNullOrWhiteSpace(model.DoctorId) || !ObjectId.TryParse(model.DoctorId, out _))
             {
                 ModelState.AddModelError(nameof(model.DoctorId), "Selected doctor was not found.");
+            }
+            else
+            {
+                var doctor = await Doctors.Find(d => d.Id == model.DoctorId).FirstOrDefaultAsync();
+                if (doctor == null)
+                {
+                    ModelState.AddModelError(nameof(model.DoctorId), "Selected doctor was not found.");
+                }
+                else if (!doctor.IsAvailable &&
+                         !string.Equals(model.DoctorId, allowedUnavailableDoctorId, StringComparison.Ordinal))
+                {
+                    ModelState.AddModelError(nameof(model.DoctorId), "Selected doctor is currently unavailable. Please choose an available doctor.");
+                }
             }
 
             return ModelState.IsValid;
         }
 
-        private async Task PopulateSelectionsAsync()
+        private async Task PopulateSelectionsAsync(string? currentDoctorId = null)
         {
             var patients = await Patients
                 .Find(_ => true)
@@ -276,34 +386,87 @@ namespace ClinicManagementSystem.Controllers
             };
             patientOptions.AddRange(patients.Select(p => new SelectListItem(p.FullName, p.Id)));
 
+            var availableDoctors = doctors.Where(d => d.IsAvailable).ToList();
+            var selectableDoctors = availableDoctors;
+            if (!string.IsNullOrWhiteSpace(currentDoctorId))
+            {
+                var currentDoctor = doctors.FirstOrDefault(d =>
+                    string.Equals(d.Id, currentDoctorId, StringComparison.Ordinal));
+                if (currentDoctor != null && !currentDoctor.IsAvailable)
+                {
+                    selectableDoctors = availableDoctors.Append(currentDoctor).ToList();
+                }
+            }
+
             var doctorOptions = new List<SelectListItem>
             {
                 new("Select doctor", string.Empty)
             };
-            doctorOptions.AddRange(doctors.Select(d => new SelectListItem(
+            doctorOptions.AddRange(selectableDoctors.Select(d => new SelectListItem(
                 d.IsAvailable
                     ? $"{d.FullName} — {d.Specialization}"
-                    : $"{d.FullName} — {d.Specialization} (Unavailable)",
+                    : $"{d.FullName} — {d.Specialization} (Unavailable — current doctor)",
                 d.Id)));
 
             ViewBag.Patients = patientOptions;
             ViewBag.Doctors = doctorOptions;
             ViewBag.PatientCount = patients.Count;
-            ViewBag.DoctorCount = doctors.Count;
+            ViewBag.DoctorCount = selectableDoctors.Count;
         }
 
-        private async Task<bool> IsDoctorTimeSlotTakenAsync(string doctorId, DateTime appointmentDateUtc, string? excludeAppointmentId = null)
+        private async Task<Appointment?> FindConflictingAppointmentAsync(
+            string doctorId,
+            DateTime startUtc,
+            int durationMinutes,
+            string? excludeAppointmentId = null)
         {
+            var normalizedDuration = AppointmentViewModel.NormalizeDuration(durationMinutes);
+            var endUtc = startUtc.AddMinutes(normalizedDuration);
+            var earliestCandidateStartUtc = startUtc.AddMinutes(-AppointmentViewModel.MaxDurationMinutes);
             var filter = Builders<Appointment>.Filter.Eq(a => a.DoctorId, doctorId)
-                & Builders<Appointment>.Filter.Eq(a => a.AppointmentDate, appointmentDateUtc)
-                & Builders<Appointment>.Filter.Ne(a => a.Status, "Cancelled");
+                & Builders<Appointment>.Filter.Ne(a => a.Status, "Cancelled")
+                & Builders<Appointment>.Filter.Gte(a => a.AppointmentDate, earliestCandidateStartUtc)
+                & Builders<Appointment>.Filter.Lt(a => a.AppointmentDate, endUtc);
 
             if (!string.IsNullOrWhiteSpace(excludeAppointmentId))
             {
                 filter &= Builders<Appointment>.Filter.Ne(a => a.Id, excludeAppointmentId);
             }
 
-            return await Appointments.Find(filter).AnyAsync();
+            var candidates = await Appointments
+                .Find(filter)
+                .SortBy(a => a.AppointmentDate)
+                .ToListAsync();
+
+            foreach (var existing in candidates)
+            {
+                var existingStart = existing.AppointmentDate;
+                var existingEnd = existingStart.AddMinutes(
+                    AppointmentViewModel.NormalizeDuration(existing.DurationMinutes));
+
+                if (existingStart < endUtc && startUtc < existingEnd)
+                {
+                    return existing;
+                }
+            }
+
+            return null;
+        }
+
+        private static string FormatAppointmentRange(Appointment appointment)
+        {
+            var start = appointment.AppointmentDate.ToLocalTime();
+            var end = start.AddMinutes(AppointmentViewModel.NormalizeDuration(appointment.DurationMinutes));
+            var startText = start.ToString("dd MMM yyyy, hh:mm tt", CultureInfo.InvariantCulture);
+            var endText = start.Date == end.Date
+                ? end.ToString("hh:mm tt", CultureInfo.InvariantCulture)
+                : end.ToString("dd MMM yyyy, hh:mm tt", CultureInfo.InvariantCulture);
+            return $"{startText} to {endText}";
+        }
+
+        private static string BuildConflictMessage(Appointment conflict)
+        {
+            return $"This doctor already has an appointment from {FormatAppointmentRange(conflict)}. Please choose a different time or duration.";
         }
 
         private async Task<Appointment?> FindAppointmentAsync(string id)

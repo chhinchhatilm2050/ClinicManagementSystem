@@ -3,17 +3,22 @@
     ViewData["Title"] = "Doctors";
 }
 
-<div class="page-header">
-    <div>
-        <div class="page-pretitle">Front Desk</div>
-        <h1 class="page-title">Doctors</h1>
-        <p class="page-subtitle">Manage the care team, consultation fees, and availability.</p>
-    </div>
-    <div class="page-actions">
-        <a asp-action="Create" class="btn btn-sm btn-primary">
-            <i class="bi bi-person-plus"></i>
-            New Doctor
-        </a>
+<div class="card module-hero mb-3">
+    <div class="card-body module-hero-body">
+        <div class="module-hero-visual">
+            <img src="~/images/doctor.svg" alt="Doctors illustration" class="module-hero-illustration" />
+        </div>
+        <div class="module-hero-content">
+            <div class="page-pretitle">Front Desk</div>
+            <h1 class="page-title">Doctors</h1>
+            <p class="page-subtitle">Manage the care team, consultation fees, and availability.</p>
+        </div>
+        <div class="module-hero-actions">
+            <a asp-action="Create" class="btn btn-sm btn-primary">
+                <i class="bi bi-person-plus"></i>
+                New Doctor
+            </a>
+        </div>
     </div>
 </div>
 

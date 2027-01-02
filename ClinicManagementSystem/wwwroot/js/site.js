@@ -138,6 +138,17 @@
 })();
 
 (function () {
+  const selects = document.querySelectorAll("select[data-auto-submit]");
+  selects.forEach(function (select) {
+    select.addEventListener("change", function () {
+      if (select.form) {
+        select.form.submit();
+      }
+    });
+  });
+})();
+
+(function () {
   const forms = document.querySelectorAll("form[data-submit-once]");
   forms.forEach(function (form) {
     form.addEventListener("submit", function (event) {

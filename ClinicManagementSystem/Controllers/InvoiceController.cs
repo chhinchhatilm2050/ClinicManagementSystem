@@ -1,4 +1,5 @@
 using ClinicManagementSystem.Models;
+using ClinicManagementSystem.Models.ViewModels;
 using ClinicManagementSystem.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -24,16 +25,44 @@ namespace ClinicManagementSystem.Controllers
         private IMongoCollection<Appointment> Appointments => _db.GetCollection<Appointment>("appointments");
         private IMongoCollection<MedicalRecord> MedicalRecords => _db.GetCollection<MedicalRecord>("medical_records");
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? status, int? page, int? pageSize)
         {
-            var invoices = await Invoices
-                .Find(_ => true)
-                .SortByDescending(i => i.CreatedAt)
-                .ToListAsync();
+            var normalizedStatus = InvoiceViewModel.Statuses.FirstOrDefault(s =>
+                string.Equals(s, status?.Trim(), StringComparison.OrdinalIgnoreCase));
+            var filter = normalizedStatus == null
+                ? FilterDefinition<Invoice>.Empty
+                : Builders<Invoice>.Filter.Eq(i => i.Status, normalizedStatus);
+            var sort = Builders<Invoice>.Sort
+                .Descending(i => i.CreatedAt)
+                .Ascending(i => i.Id);
+            var pagedInvoices = await PaginationService.GetPagedAsync(Invoices, filter, sort, page, pageSize);
 
-            var patients = await Patients.Find(_ => true).ToListAsync();
-            var appointments = await Appointments.Find(_ => true).ToListAsync();
-            var doctors = await Doctors.Find(_ => true).ToListAsync();
+            var invoices = pagedInvoices.Items;
+            var patientIds = invoices
+                .Select(i => i.PatientId)
+                .Where(id => !string.IsNullOrWhiteSpace(id))
+                .Distinct()
+                .ToList();
+            var appointmentIds = invoices
+                .Select(i => i.AppointmentId)
+                .Where(id => !string.IsNullOrWhiteSpace(id))
+                .Distinct()
+                .ToList();
+
+            var patients = patientIds.Count == 0
+                ? new List<Patient>()
+                : await Patients.Find(Builders<Patient>.Filter.In(p => p.Id, patientIds)).ToListAsync();
+            var appointments = appointmentIds.Count == 0
+                ? new List<Appointment>()
+                : await Appointments.Find(Builders<Appointment>.Filter.In(a => a.Id, appointmentIds)).ToListAsync();
+            var doctorIds = appointments
+                .Select(a => a.DoctorId)
+                .Where(id => !string.IsNullOrWhiteSpace(id))
+                .Distinct()
+                .ToList();
+            var doctors = doctorIds.Count == 0
+                ? new List<Doctor>()
+                : await Doctors.Find(Builders<Doctor>.Filter.In(d => d.Id, doctorIds)).ToListAsync();
 
             var patientNames = patients.ToDictionary(p => p.Id, p => p.FullName);
             var appointmentsById = appointments.ToDictionary(a => a.Id);
@@ -62,7 +91,8 @@ namespace ClinicManagementSystem.Controllers
                 };
             }).ToList();
 
-            return View(rows);
+            ViewData["Status"] = normalizedStatus;
+            return View(pagedInvoices.Map(rows));
         }
 
         [HttpGet]

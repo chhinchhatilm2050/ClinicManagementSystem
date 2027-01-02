@@ -1,24 +1,30 @@
-@model List<MedicalRecordListItemViewModel>
+@model PagedResult<ClinicManagementSystem.Models.ViewModels.MedicalRecordListItemViewModel>
 @{
     ViewData["Title"] = "Medical Records";
+    var pagination = ClinicManagementSystem.Models.ViewModels.PaginationViewModel.From(Model, "Index", itemLabel: "records");
 }
 
-<div class="page-header">
-    <div>
-        <div class="page-pretitle">Billing</div>
-        <h1 class="page-title">Medical Records</h1>
-        <p class="page-subtitle">Review consultations, diagnoses, and prescribed medicines.</p>
-    </div>
-    <div class="page-actions">
-        <a asp-action="Create" class="btn btn-sm btn-primary">
-            <i class="bi bi-plus-lg"></i>
-            New Medical Record
-        </a>
+<div class="card module-hero mb-3">
+    <div class="card-body module-hero-body">
+        <div class="module-hero-visual">
+            <img src="~/images/medical.svg" alt="Medical records illustration" class="module-hero-illustration" />
+        </div>
+        <div class="module-hero-content">
+            <div class="page-pretitle">Billing</div>
+            <h1 class="page-title">Medical Records</h1>
+            <p class="page-subtitle">Review consultations, diagnoses, and prescribed medicines.</p>
+        </div>
+        <div class="module-hero-actions">
+            <a asp-action="Create" class="btn btn-sm btn-primary">
+                <i class="bi bi-plus-lg"></i>
+                New Medical Record
+            </a>
+        </div>
     </div>
 </div>
 
 <div class="card">
-    @if (Model.Count == 0)
+    @if (Model.TotalCount == 0)
     {
         <div class="empty-state">
             <i class="bi bi-journal-medical"></i>
@@ -39,7 +45,7 @@
             </span>
             <span class="medical-record-count">
                 <i class="bi bi-clipboard2-pulse"></i>
-                @Model.Count @(Model.Count == 1 ? "record" : "records")
+                @Model.TotalCount @(Model.TotalCount == 1 ? "record" : "records")
             </span>
         </div>
 
@@ -56,7 +62,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var record in Model)
+                    @foreach (var record in Model.Items)
                     {
                         <tr>
                             <td class="text-muted small text-nowrap">@record.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td>
@@ -98,6 +104,8 @@
                 </tbody>
             </table>
         </div>
+
+        <partial name="_Pagination" model="pagination" />
     }
 </div>
 

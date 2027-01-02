@@ -1,4 +1,5 @@
 using ClinicManagementSystem.Models;
+using ClinicManagementSystem.Models.ViewModels;
 using ClinicManagementSystem.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

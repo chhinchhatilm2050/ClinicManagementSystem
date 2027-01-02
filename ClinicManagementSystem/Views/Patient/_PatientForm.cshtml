@@ -1,4 +1,4 @@
-@model PatientViewModel
+@model ClinicManagementSystem.Models.ViewModels.PatientViewModel;
 
 <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
 
@@ -65,7 +65,7 @@
                 <div>
                     <label asp-for="BloodType" class="form-label"></label>
                     <select asp-for="BloodType" class="form-select">
-                        @foreach (var bloodType in PatientViewModel.BloodTypes)
+                        @foreach (var bloodType in ClinicManagementSystem.Models.ViewModels.PatientViewModel.BloodTypes)
                         {
                             <option value="@bloodType">@bloodType</option>
                         }

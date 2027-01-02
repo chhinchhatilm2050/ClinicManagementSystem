@@ -1,4 +1,5 @@
 using ClinicManagementSystem.Models;
+using ClinicManagementSystem.Models.ViewModels;
 using ClinicManagementSystem.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -25,14 +26,36 @@ namespace ClinicManagementSystem.Controllers
         private IMongoCollection<Medicine> Medicines => _db.GetCollection<Medicine>("medicines");
         private IMongoCollection<Invoice> Invoices => _db.GetCollection<Invoice>("invoices");
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int? page, int? pageSize)
         {
-            var records = await MedicalRecords
-                .Find(_ => true)
-                .SortByDescending(r => r.CreatedAt)
-                .ToListAsync();
-            var patients = await Patients.Find(_ => true).ToListAsync();
-            var doctors = await Doctors.Find(_ => true).ToListAsync();
+            var sort = Builders<MedicalRecord>.Sort
+                .Descending(r => r.CreatedAt)
+                .Ascending(r => r.Id);
+            var pagedRecords = await PaginationService.GetPagedAsync(
+                MedicalRecords,
+                FilterDefinition<MedicalRecord>.Empty,
+                sort,
+                page,
+                pageSize);
+
+            var records = pagedRecords.Items;
+            var patientIds = records
+                .Select(r => r.PatientId)
+                .Where(id => !string.IsNullOrWhiteSpace(id))
+                .Distinct()
+                .ToList();
+            var doctorIds = records
+                .Select(r => r.DoctorId)
+                .Where(id => !string.IsNullOrWhiteSpace(id))
+                .Distinct()
+                .ToList();
+
+            var patients = patientIds.Count == 0
+                ? new List<Patient>()
+                : await Patients.Find(Builders<Patient>.Filter.In(p => p.Id, patientIds)).ToListAsync();
+            var doctors = doctorIds.Count == 0
+                ? new List<Doctor>()
+                : await Doctors.Find(Builders<Doctor>.Filter.In(d => d.Id, doctorIds)).ToListAsync();
 
             var patientNames = patients.ToDictionary(p => p.Id, p => p.FullName);
             var doctorNames = doctors.ToDictionary(d => d.Id, d => d.FullName);
@@ -47,7 +70,7 @@ namespace ClinicManagementSystem.Controllers
                 PrescriptionCount = r.Prescriptions?.Count ?? 0
             }).ToList();
 
-            return View(rows);
+            return View(pagedRecords.Map(rows));
         }
 
         [Authorize(Roles = "Admin,Doctor")]

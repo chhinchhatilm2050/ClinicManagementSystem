@@ -1,4 +1,5 @@
 using ClinicManagementSystem.Models;
+using ClinicManagementSystem.Models.ViewModels;
 using ClinicManagementSystem.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -22,30 +23,25 @@ namespace ClinicManagementSystem.Controllers
         private IMongoCollection<MedicineCategory> Categories => _db.GetCollection<MedicineCategory>("medicine_categories");
         private IMongoCollection<MedicalRecord> MedicalRecords => _db.GetCollection<MedicalRecord>("medical_records");
 
-        public async Task<IActionResult> Index(string? categoryId)
+        public async Task<IActionResult> Index(string? categoryId, int? page, int? pageSize)
         {
-            var allMedicines = await Medicines
-                .Find(_ => true)
-                .SortBy(m => m.Name)
-                .ToListAsync();
-            var totalCount = allMedicines.Count;
+            var selectedCategory = categoryId?.Trim();
+            var hasFilter = !string.IsNullOrWhiteSpace(selectedCategory);
+            var filter = hasFilter
+                ? Builders<Medicine>.Filter.Eq(m => m.CategoryId, selectedCategory)
+                : Builders<Medicine>.Filter.Empty;
+            var sort = Builders<Medicine>.Sort
+                .Ascending(m => m.Name)
+                .Ascending(m => m.Id);
+            var pagedMedicines = await PaginationService.GetPagedAsync(Medicines, filter, sort, page, pageSize);
+
             var categories = await Categories
                 .Find(_ => true)
                 .SortBy(c => c.Name)
                 .ToListAsync();
-
             var categoriesById = categories.ToDictionary(c => c.Id);
-            var selectedCategory = categoryId?.Trim();
-            var hasFilter = !string.IsNullOrWhiteSpace(selectedCategory);
 
-            if (hasFilter)
-            {
-                allMedicines = allMedicines
-                    .Where(m => m.CategoryId == selectedCategory)
-                    .ToList();
-            }
-
-            var rows = allMedicines.Select(m =>
+            var rows = pagedMedicines.Items.Select(m =>
             {
                 categoriesById.TryGetValue(m.CategoryId, out var category);
                 return new MedicineListItemViewModel
@@ -78,9 +74,8 @@ namespace ClinicManagementSystem.Controllers
             ViewData["SelectedCategoryName"] = categoriesById.TryGetValue(selectedCategory ?? string.Empty, out var selected)
                 ? selected.Name
                 : string.Empty;
-            ViewData["TotalCount"] = totalCount;
 
-            return View(rows);
+            return View(pagedMedicines.Map(rows));
         }
 
         [Authorize(Roles = "Admin")]

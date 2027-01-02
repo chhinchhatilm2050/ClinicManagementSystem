@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ClinicManagementSystem.Models
+namespace ClinicManagementSystem.Models.ViewModels
 {
     public class InvoiceViewModel
     {
@@ -31,6 +31,11 @@ namespace ClinicManagementSystem.Models
 
         [Display(Name = "Grand Total")]
         public decimal GrandTotal { get; set; }
+
+        public static readonly IReadOnlyList<string> Statuses = new[]
+        {
+            "Unpaid", "Paid", "Cancelled"
+        };
     }
 
     public class AppointmentBillingOptionViewModel

@@ -1,12 +1,12 @@
-@model MedicalRecordViewModel
+@model ClinicManagementSystem.Models.ViewModels.MedicalRecordViewModel;
 @{
-    var appointments = ViewBag.Appointments as List<AppointmentOptionViewModel> ?? new List<AppointmentOptionViewModel>();
-    var medicines = ViewData["Medicines"] as List<Medicine> ?? new List<Medicine>();
+    var appointments = ViewBag.Appointments as List<ClinicManagementSystem.Models.ViewModels.AppointmentBillingOptionViewModel> ?? new List<ClinicManagementSystem.Models.ViewModels.AppointmentBillingOptionViewModel>();
+    var medicines = ViewData["Medicines"] as List<ClinicManagementSystem.Models.ViewModels.MedicineViewModel> ?? new List<ClinicManagementSystem.Models.ViewModels.MedicineViewModel>();
     var patientCount = (int)(ViewBag.PatientCount ?? 0);
     var doctorCount = (int)(ViewBag.DoctorCount ?? 0);
     var appointmentCount = (int)(ViewBag.AppointmentCount ?? 0);
     var missingSelections = patientCount == 0 || doctorCount == 0 || appointmentCount == 0;
-    var templateRow = new PrescriptionRowViewModel { RowKey = "__index__", Quantity = 1 };
+    var templateRow = new ClinicManagementSystem.Models.ViewModels.PrescriptionRowViewModel { RowKey = "__index__", Quantity = 1 };
 }
 
 <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>

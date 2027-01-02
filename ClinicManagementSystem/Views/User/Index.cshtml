@@ -28,15 +28,22 @@
     }
 }
 
-<div class="page-header">
-    <div>
-        <div class="page-pretitle">Administration</div>
-        <h1 class="page-title">Staff Users</h1>
-        <p class="page-subtitle">Manage clinic staff accounts, roles, password resets, and account access.</p>
+<div class="card module-hero mb-3">
+    <div class="card-body module-hero-body">
+        <div class="module-hero-visual">
+            <img src="~/images/dashbaord/user.svg" alt="Staff users illustration" class="module-hero-illustration" />
+        </div>
+        <div class="module-hero-content">
+            <div class="page-pretitle">Administration</div>
+            <h1 class="page-title">Staff Users</h1>
+            <p class="page-subtitle">Manage clinic staff accounts, roles, password resets, and account access.</p>
+        </div>
+        <div class="module-hero-actions">
+            <a asp-action="Create" class="btn btn-sm btn-primary">
+                <i class="bi bi-person-plus"></i> New User
+            </a>
+        </div>
     </div>
-    <a asp-action="Create" class="btn btn-sm btn-primary">
-        <i class="bi bi-person-plus"></i> New User
-    </a>
 </div>
 
 <div class="card user-card">

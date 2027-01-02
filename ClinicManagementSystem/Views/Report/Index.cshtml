@@ -1,0 +1,511 @@
+@model ClinicManagementSystem.Models.ViewModels.ReportViewModel;
+@{
+    ViewData["Title"] = "Clinic Reports";
+    var isYearly = Model.Period == "yearly";
+    var periodLabel = isYearly ? "Yearly Report" : "Monthly Report";
+    var monthNames = System.Globalization.CultureInfo.InvariantCulture.DateTimeFormat.MonthNames;
+
+    string Share(int count, int total) => total == 0 ? "0%" : $"{count * 100d / total:0.#}%";
+}
+
+<div class="card module-hero mb-3">
+    <div class="card-body module-hero-body">
+        <div class="module-hero-visual">
+            <img src="~/images/dashboard.svg" alt="Clinic reports illustration" class="module-hero-illustration" />
+        </div>
+        <div class="module-hero-content">
+            <div class="page-pretitle">Administration</div>
+            <h1 class="page-title">Clinic Reports</h1>
+            <p class="page-subtitle">Analyze monthly and yearly activity across appointments, consultations, pharmacy, and billing.</p>
+        </div>
+        <div class="module-hero-actions no-print">
+            <a asp-action="ExportCsv" asp-route-period="@Model.Period" asp-route-year="@Model.Year" asp-route-month="@Model.Month" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-download"></i>
+                Export CSV
+            </a>
+            <button type="button" class="btn btn-sm btn-primary" onclick="window.print()">
+                <i class="bi bi-printer"></i>
+                Print Report
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="card report-filter-card no-print mb-3">
+    <div class="card-body">
+        <form asp-action="Index" method="get" class="report-filter-form">
+            <div class="report-filter-field">
+                <label for="reportPeriod" class="form-label">Report Period</label>
+                <select id="reportPeriod" name="period" class="form-select">
+                    <option value="monthly" selected="@(Model.Period == "monthly" ? "selected" : null)">Monthly</option>
+                    <option value="yearly" selected="@(Model.Period == "yearly" ? "selected" : null)">Yearly</option>
+                </select>
+            </div>
+
+            <div class="report-filter-field" id="reportMonthWrap">
+                <label for="reportMonth" class="form-label">Month</label>
+                <select id="reportMonth" name="month" class="form-select">
+                    @for (var monthNumber = 1; monthNumber <= 12; monthNumber++)
+                    {
+                        <option value="@monthNumber" selected="@(monthNumber == Model.Month ? "selected" : null)">@monthNames[monthNumber - 1]</option>
+                    }
+                </select>
+            </div>
+
+            <div class="report-filter-field">
+                <label for="reportYear" class="form-label">Year</label>
+                <select id="reportYear" name="year" class="form-select">
+                    @foreach (var availableYear in Model.AvailableYears)
+                    {
+                        <option value="@availableYear" selected="@(availableYear == Model.Year ? "selected" : null)">@availableYear</option>
+                    }
+                </select>
+            </div>
+
+            <div class="report-filter-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-funnel"></i>
+                    Generate Report
+                </button>
+            </div>
+        </form>
+        <div class="report-filter-hint">
+            <i class="bi bi-info-circle"></i>
+            Yearly reports cover January to December. Monthly reports cover the selected calendar month.
+        </div>
+    </div>
+</div>
+
+<div class="card report-period-card mb-3">
+    <div class="card-body">
+        <div class="report-period-main">
+            <div>
+                <div class="report-period-kicker">@periodLabel</div>
+                <h2 class="report-period-title">@Model.PeriodLabel</h2>
+                <div class="report-period-range">
+                    <i class="bi bi-calendar3"></i>
+                    @Model.RangeStartLocal.ToString("dd MMM yyyy") &ndash; @Model.RangeEndLocal.AddDays(-1).ToString("dd MMM yyyy")
+                </div>
+            </div>
+            <div class="report-period-generated">
+                <i class="bi bi-clock-history"></i>
+                Generated @Model.GeneratedAt.ToString("dd MMM yyyy, HH:mm")
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100 report-stat-card">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                        <div class="report-stat-label">Total Appointments</div>
+                        <div class="report-stat-value">@Model.TotalAppointments</div>
+                    </div>
+                    <span class="report-stat-visual">
+                        <img src="~/images/appointment.svg" alt="" class="report-stat-image" />
+                    </span>
+                </div>
+                <div class="report-stat-meta">
+                    <span>@Model.ScheduledAppointments scheduled &middot; @Model.CompletedAppointments completed &middot; @Model.CancelledAppointments cancelled</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100 report-stat-card">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                        <div class="report-stat-label">Consultations</div>
+                        <div class="report-stat-value">@Model.TotalConsultations</div>
+                    </div>
+                    <span class="report-stat-visual">
+                        <img src="~/images/medical.svg" alt="" class="report-stat-image" />
+                    </span>
+                </div>
+                <div class="report-stat-meta">
+                    <span>@Model.TotalPrescriptions prescription items &middot; @Model.TotalPrescribedQuantity units prescribed</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100 report-stat-card">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                        <div class="report-stat-label">Net Revenue</div>
+                        <div class="report-stat-value is-currency">$@Model.NetRevenue.ToString("0.00")</div>
+                    </div>
+                    <span class="report-stat-visual">
+                        <img src="~/images/invoice.svg" alt="" class="report-stat-image" />
+                    </span>
+                </div>
+                <div class="report-stat-meta">
+                    <span>Collected $@Model.CollectedRevenue.ToString("0.00") &middot; Outstanding $@Model.OutstandingRevenue.ToString("0.00")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100 report-stat-card">
+            <div class="card-body">
+                <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                        <div class="report-stat-label">Low-Stock Medicines</div>
+                        <div class="report-stat-value">@Model.LowStockMedicines</div>
+                    </div>
+                    <span class="report-stat-visual">
+                        <img src="~/images/medicine.svg" alt="" class="report-stat-image" />
+                    </span>
+                </div>
+                <div class="report-stat-meta">
+                    <span>Current stock snapshot &middot; @Model.TotalMedicines total medicines</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card report-section mb-3">
+    <div class="card-header">
+        <span class="d-flex align-items-center gap-2">
+            <span class="report-card-icon"><i class="bi bi-table"></i></span>
+            @Model.BreakdownTitle
+        </span>
+        <span class="report-card-note">@Model.BreakdownNote</span>
+    </div>
+
+    @if (Model.BreakdownRows.Count == 0)
+    {
+        <div class="empty-state">
+            <i class="bi bi-bar-chart"></i>
+            <div class="fw-semibold mb-1">No activity in this period</div>
+            <p class="mb-0">Appointments, consultations, and invoices recorded during @Model.PeriodLabel will appear here.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table report-table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Period</th>
+                        <th scope="col" class="text-end">Appointments</th>
+                        <th scope="col" class="text-end">Consultations</th>
+                        <th scope="col" class="text-end">Invoices</th>
+                        <th scope="col" class="text-end">Net Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.BreakdownRows)
+                    {
+                        <tr>
+                            <td>
+                                <div class="report-row-label">@row.Label</div>
+                                <div class="report-row-sub">@row.Sublabel</div>
+                            </td>
+                            <td class="text-end report-number">@row.Appointments</td>
+                            <td class="text-end report-number">@row.Consultations</td>
+                            <td class="text-end report-number">@row.Invoices</td>
+                            <td class="text-end report-amount">$@row.NetRevenue.ToString("0.00")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="report-total-row">
+                        <td>Total</td>
+                        <td class="text-end report-number">@Model.TotalAppointments</td>
+                        <td class="text-end report-number">@Model.TotalConsultations</td>
+                        <td class="text-end report-number">@Model.TotalInvoices</td>
+                        <td class="text-end report-amount">$@Model.NetRevenue.ToString("0.00")</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="report-card-icon"><i class="bi bi-calendar2-week"></i></span>
+                    Appointments by Status
+                </span>
+                <span class="report-card-note">@Model.TotalAppointments total</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table report-table mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="text-end">Count</th>
+                            <th scope="col" class="text-end">Share</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge badge-scheduled">Scheduled</span></td>
+                            <td class="text-end report-number">@Model.ScheduledAppointments</td>
+                            <td class="text-end report-share">@Share(Model.ScheduledAppointments, Model.TotalAppointments)</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-completed">Completed</span></td>
+                            <td class="text-end report-number">@Model.CompletedAppointments</td>
+                            <td class="text-end report-share">@Share(Model.CompletedAppointments, Model.TotalAppointments)</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-cancelled">Cancelled</span></td>
+                            <td class="text-end report-number">@Model.CancelledAppointments</td>
+                            <td class="text-end report-share">@Share(Model.CancelledAppointments, Model.TotalAppointments)</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="report-total-row">
+                            <td>Total</td>
+                            <td class="text-end report-number">@Model.TotalAppointments</td>
+                            <td class="text-end report-share">@(Model.TotalAppointments == 0 ? "0%" : "100%")</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="report-card-icon"><i class="bi bi-receipt"></i></span>
+                    Invoice Status
+                </span>
+                <span class="report-card-note">@Model.TotalInvoices total</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table report-table mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="text-end">Invoices</th>
+                            <th scope="col" class="text-end">Share</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge badge-paid">Paid</span></td>
+                            <td class="text-end report-number">@Model.PaidInvoices</td>
+                            <td class="text-end report-share">@Share(Model.PaidInvoices, Model.TotalInvoices)</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-unpaid">Unpaid</span></td>
+                            <td class="text-end report-number">@Model.UnpaidInvoices</td>
+                            <td class="text-end report-share">@Share(Model.UnpaidInvoices, Model.TotalInvoices)</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-cancelled">Cancelled</span></td>
+                            <td class="text-end report-number">@Model.CancelledInvoices</td>
+                            <td class="text-end report-share">@Share(Model.CancelledInvoices, Model.TotalInvoices)</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="report-total-row">
+                            <td>Total</td>
+                            <td class="text-end report-number">@Model.TotalInvoices</td>
+                            <td class="text-end report-share">@(Model.TotalInvoices == 0 ? "0%" : "100%")</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="report-card-icon"><i class="bi bi-cash-stack"></i></span>
+                    Revenue Breakdown
+                </span>
+                <span class="report-card-note">Non-cancelled invoices</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table report-table mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Metric</th>
+                            <th scope="col" class="text-end">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Consultation Fees</td>
+                            <td class="text-end report-amount">$@Model.ConsultationFees.ToString("0.00")</td>
+                        </tr>
+                        <tr>
+                            <td>Medicine Revenue</td>
+                            <td class="text-end report-amount">$@Model.MedicineRevenue.ToString("0.00")</td>
+                        </tr>
+                        <tr>
+                            <td>Discounts</td>
+                            <td class="text-end report-amount text-danger">@(Model.Discounts > 0 ? "-$" : "$")@Model.Discounts.ToString("0.00")</td>
+                        </tr>
+                        <tr class="report-total-row">
+                            <td>Net Revenue</td>
+                            <td class="text-end report-amount">$@Model.NetRevenue.ToString("0.00")</td>
+                        </tr>
+                        <tr>
+                            <td>Collected</td>
+                            <td class="text-end report-amount">$@Model.CollectedRevenue.ToString("0.00")</td>
+                        </tr>
+                        <tr>
+                            <td>Outstanding</td>
+                            <td class="text-end report-amount">$@Model.OutstandingRevenue.ToString("0.00")</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="report-card-footnote">
+                <i class="bi bi-info-circle"></i>
+                Net Revenue = Consultation Fees + Medicine Revenue &minus; Discounts.
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card h-100 report-section">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="report-card-icon"><i class="bi bi-capsule"></i></span>
+                    Prescribed Medicines
+                </span>
+                <span class="report-card-note">@Model.TotalPrescriptions line items &middot; @Model.TotalPrescribedQuantity units</span>
+            </div>
+
+            @if (Model.PrescribedMedicines.Count == 0)
+            {
+                <div class="empty-state">
+                    <i class="bi bi-capsule"></i>
+                    <div class="fw-semibold mb-1">No medicines prescribed</div>
+                    <p class="mb-0">Medicines prescribed during @Model.PeriodLabel will appear here.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table report-table mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Medicine</th>
+                                <th scope="col" class="text-end">Times Prescribed</th>
+                                <th scope="col" class="text-end">Quantity</th>
+                                <th scope="col" class="text-end">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var medicine in Model.PrescribedMedicines)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="report-row-label">@medicine.MedicineName</div>
+                                    </td>
+                                    <td class="text-end report-number">@medicine.PrescriptionCount</td>
+                                    <td class="text-end report-number">@medicine.Quantity</td>
+                                    <td class="text-end report-amount">$@medicine.Subtotal.ToString("0.00")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card h-100 report-section">
+            <div class="card-header">
+                <span class="d-flex align-items-center gap-2">
+                    <span class="report-card-icon"><i class="bi bi-exclamation-triangle"></i></span>
+                    Low-Stock Medicines
+                </span>
+                <span class="report-card-note">Current stock snapshot</span>
+            </div>
+
+            @if (Model.LowStockMedicineItems.Count == 0)
+            {
+                <div class="empty-state">
+                    <i class="bi bi-check2-circle"></i>
+                    <div class="fw-semibold mb-1">Stock levels are healthy</div>
+                    <p class="mb-0">Medicines at or below their reorder level will appear here.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table report-table mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Medicine</th>
+                                <th scope="col" class="text-end">Stock</th>
+                                <th scope="col" class="text-end">Reorder</th>
+                                <th scope="col" class="text-end">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var medicine in Model.LowStockMedicineItems)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="report-row-label">@medicine.Name</div>
+                                        <div class="report-row-sub">$@medicine.UnitPrice.ToString("0.00") per unit</div>
+                                    </td>
+                                    <td class="text-end report-number">@medicine.StockQuantity</td>
+                                    <td class="text-end report-number">@medicine.ReorderLevel</td>
+                                    <td class="text-end">
+                                        <span class="badge badge-low-stock">Low Stock</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/report.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            var periodSelect = document.getElementById('reportPeriod');
+            var monthWrap = document.getElementById('reportMonthWrap');
+            var monthSelect = document.getElementById('reportMonth');
+
+            if (!periodSelect || !monthWrap || !monthSelect) {
+                return;
+            }
+
+            function syncPeriodFields() {
+                var isMonthly = periodSelect.value === 'monthly';
+                monthWrap.classList.toggle('d-none', !isMonthly);
+                monthSelect.disabled = !isMonthly;
+            }
+
+            periodSelect.addEventListener('change', syncPeriodFields);
+            syncPeriodFields();
+        })();
+    </script>
+}

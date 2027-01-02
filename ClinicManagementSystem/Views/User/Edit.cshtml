@@ -1,4 +1,4 @@
-@model UserViewModel
+@model ClinicManagementSystem.Models.ViewModels.UserViewModel;
 @{
     ViewData["Title"] = "Edit User";
     var isSelf = string.Equals(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, Model.Id, StringComparison.Ordinal);

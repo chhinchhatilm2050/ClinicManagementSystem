@@ -170,8 +170,183 @@
   margin: 0 auto;
 }
 
+.appointment-slots-panel {
+  margin-top: 1rem;
+  padding: 0.9rem;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  background: #fafbfd;
+}
+
+.appointment-slots-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.appointment-slots-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--app-text);
+  font-weight: 600;
+}
+
+.appointment-slots-hours {
+  padding: 0.18rem 0.45rem;
+  border-radius: 999px;
+  background: #eef2f7;
+  color: #5a6b7d;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.appointment-slots-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  background: #eef2f7;
+  color: #5a6b7d;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.appointment-slots-status.is-loading {
+  background: #fff5db;
+  color: #8a6418;
+}
+
+.appointment-slots-status.is-ready {
+  background: #e8f7ee;
+  color: #1c6b41;
+}
+
+.appointment-slots-status.is-empty {
+  background: #f1f4f8;
+  color: #667382;
+}
+
+.appointment-slots-status.is-error {
+  background: #fdecec;
+  color: #9d3c3c;
+}
+
+.appointment-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 0.45rem;
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: 0.15rem;
+}
+
+.appointment-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.12rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid #dfe6ee;
+  border-radius: 9px;
+  background: #ffffff;
+  color: var(--app-text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.appointment-slot small {
+  color: var(--app-muted);
+  font-size: 0.67rem;
+  font-weight: 500;
+}
+
+.appointment-slot.is-open:hover {
+  border-color: var(--app-primary);
+  background: var(--app-primary-soft);
+}
+
+.appointment-slot.is-selected {
+  border-color: var(--app-primary);
+  background: var(--app-primary-soft);
+  color: #164a87;
+  box-shadow: 0 0 0 2px rgba(32, 107, 196, 0.12);
+}
+
+.appointment-slot.is-selected small {
+  color: #164a87;
+}
+
+.appointment-slot.is-booked {
+  border-color: #eceff3;
+  background: #f4f6f9;
+  color: #8b96a5;
+  cursor: not-allowed;
+}
+
+.appointment-slot.is-booked small {
+  color: #b05a5a;
+}
+
+.appointment-slots-booked {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  margin-top: 0.7rem;
+  color: var(--app-muted);
+  font-size: 0.74rem;
+}
+
+.appointment-slots-booked-label {
+  font-weight: 600;
+  color: #5a6b7d;
+}
+
+.appointment-slots-empty {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #1c6b41;
+}
+
+.appointment-slot-range {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  background: #f1f4f8;
+  color: #5a6b7d;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.appointment-slots-message {
+  margin-top: 0.55rem;
+  color: var(--app-muted);
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.appointment-slots-message.is-warning {
+  color: #a15c16;
+  font-weight: 600;
+}
+
 @media (max-width: 767.98px) {
   .appointment-reason {
     max-width: 160px;
+  }
+
+  .appointment-slots-grid {
+    grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+    max-height: 220px;
   }
 }

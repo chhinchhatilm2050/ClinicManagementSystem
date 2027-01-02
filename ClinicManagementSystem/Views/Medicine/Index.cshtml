@@ -1,28 +1,33 @@
-@model List<MedicineListItemViewModel>
+@model PagedResult<ClinicManagementSystem.Models.ViewModels.MedicineListItemViewModel>
 @{
     ViewData["Title"] = "Medicines";
     var selectedCategory = ViewData["SelectedCategory"] as string;
     var selectedCategoryName = ViewData["SelectedCategoryName"] as string;
     var hasFilter = !string.IsNullOrWhiteSpace(selectedCategory);
-    var totalCount = (int)(ViewData["TotalCount"] ?? Model.Count);
+    var pagination = ClinicManagementSystem.Models.ViewModels.PaginationViewModel.From(Model, "Index", new Dictionary<string, string?> { ["categoryId"] = selectedCategory }, "medicines");
 }
 
-<div class="page-header">
-    <div>
-        <div class="page-pretitle">Pharmacy</div>
-        <h1 class="page-title">Medicines</h1>
-        <p class="page-subtitle">Manage pharmacy inventory, pricing, stock levels, and expiry dates.</p>
-    </div>
-    <div class="page-actions">
-        <a asp-action="Create" class="btn btn-sm btn-primary">
-            <i class="bi bi-capsule"></i>
-            New Medicine
-        </a>
+<div class="card module-hero mb-3">
+    <div class="card-body module-hero-body">
+        <div class="module-hero-visual">
+            <img src="~/images/medicine.svg" alt="Medicines illustration" class="module-hero-illustration" />
+        </div>
+        <div class="module-hero-content">
+            <div class="page-pretitle">Pharmacy</div>
+            <h1 class="page-title">Medicines</h1>
+            <p class="page-subtitle">Manage pharmacy inventory, pricing, stock levels, and expiry dates.</p>
+        </div>
+        <div class="module-hero-actions">
+            <a asp-action="Create" class="btn btn-sm btn-primary">
+                <i class="bi bi-capsule"></i>
+                New Medicine
+            </a>
+        </div>
     </div>
 </div>
 
 <div class="card">
-    @if (Model.Count == 0 && !hasFilter)
+    @if (Model.TotalCount == 0 && !hasFilter)
     {
         <div class="empty-state">
             <i class="bi bi-capsule"></i>
@@ -38,6 +43,7 @@
     {
         <div class="card-header medicine-toolbar">
             <form asp-action="Index" method="get" class="medicine-filter-form" role="search">
+                <input type="hidden" name="pageSize" value="@Model.PageSize" />
                 <select name="categoryId" asp-items="ViewBag.CategoryOptions" class="form-select form-select-sm" aria-label="Filter medicines by category"></select>
                 <button type="submit" class="btn btn-sm btn-primary">
                     <i class="bi bi-funnel"></i>
@@ -46,11 +52,11 @@
             </form>
             <span class="medicine-count">
                 <i class="bi bi-capsule"></i>
-                @Model.Count @(hasFilter ? $"of {totalCount} " : "")@(totalCount == 1 ? "medicine" : "medicines")
+                @Model.TotalCount @(Model.TotalCount == 1 ? "medicine" : "medicines")
             </span>
         </div>
 
-        @if (Model.Count == 0)
+        @if (Model.TotalCount == 0)
         {
             <div class="empty-state">
                 <i class="bi bi-funnel"></i>
@@ -76,7 +82,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var medicine in Model)
+                        @foreach (var medicine in Model.Items)
                         {
                             <tr>
                                 <td>
@@ -132,6 +138,8 @@
                     </tbody>
                 </table>
             </div>
+
+            <partial name="_Pagination" model="pagination" />
         }
     }
 </div>

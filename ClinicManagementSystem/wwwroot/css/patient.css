@@ -1,5 +1,40 @@
 /* Patient pages */
 
+/* Index hero */
+.patient-index-hero {
+  overflow: hidden;
+  background: linear-gradient(135deg, #ffffff 0%, #f4f8ff 100%);
+}
+
+.patient-index-hero-body {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+}
+
+.patient-index-hero-content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.patient-index-hero-actions {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.patient-index-hero-visual {
+  flex: 0 0 auto;
+  width: 96px;
+  max-width: 24%;
+}
+
+.patient-index-hero-illustration {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 /* Toolbars & search */
 .table-toolbar {
   display: flex;
@@ -236,6 +271,28 @@
 }
 
 @media (max-width: 575.98px) {
+  .patient-index-hero-body {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
+  .patient-index-hero-visual {
+    width: 76px;
+    max-width: 22%;
+  }
+
+  .patient-index-hero-actions {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .patient-index-hero-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
   .detail-row {
     grid-template-columns: 1fr;
     gap: 0.15rem;

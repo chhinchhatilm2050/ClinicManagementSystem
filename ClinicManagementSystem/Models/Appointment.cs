@@ -15,6 +15,8 @@ namespace ClinicManagementSystem.Models
 
         public DateTime AppointmentDate { get; set; }
 
+        public int DurationMinutes { get; set; } = 30;
+
         public string Reason { get; set; } = string.Empty;
 
         public string Status { get; set; } = "Scheduled";

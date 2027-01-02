@@ -1,0 +1,116 @@
+@model ClinicManagementSystem.Models.ViewModels.PaginationViewModel;
+@{
+    var startPage = Math.Max(1, Model.PageNumber - 2);
+    var endPage = Math.Min(Math.Max(Model.TotalPages, 1), Model.PageNumber + 2);
+    var pages = Enumerable.Range(startPage, endPage - startPage + 1).ToList();
+}
+
+@if (Model.TotalCount > 0)
+{
+    <div class="pagination-bar">
+        <div class="pagination-summary">
+            <i class="bi bi-list-ul"></i>
+            <span>
+                Showing <strong>@Model.FirstItemNumber&ndash;@Model.LastItemNumber</strong>
+                of <strong>@Model.TotalCount</strong> @Model.ItemLabel
+            </span>
+        </div>
+
+        <div class="pagination-controls">
+            <form asp-action="@Model.Action" method="get" class="pagination-size-form">
+                @foreach (var filter in Model.FilterValues)
+                {
+                    <input type="hidden" name="@filter.Key" value="@filter.Value" />
+                }
+                <label class="pagination-size-label" for="paginationPageSize">Rows per page</label>
+                <select id="paginationPageSize" name="pageSize" class="form-select form-select-sm" data-auto-submit="true" aria-label="Rows per page">
+                    @foreach (var size in Model.PageSizes)
+                    {
+                        <option value="@size" selected="@(size == Model.PageSize)">@size</option>
+                    }
+                </select>
+            </form>
+
+            @if (Model.TotalPages > 1)
+            {
+                <nav aria-label="Pagination">
+                    <ul class="pagination pagination-sm">
+                        <li class="page-item @(Model.HasPreviousPage ? string.Empty : "disabled")">
+                            @if (Model.HasPreviousPage)
+                            {
+                                <a class="page-link pagination-nav-link" asp-action="@Model.Action" asp-all-route-data="Model.RouteValues" asp-route-page="@(Model.PageNumber - 1)" aria-label="Previous page" title="Previous page">
+                                    <i class="bi bi-chevron-left"></i>
+                                    <span>Previous</span>
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="page-link pagination-nav-link" aria-hidden="true">
+                                    <i class="bi bi-chevron-left"></i>
+                                    <span>Previous</span>
+                                </span>
+                            }
+                        </li>
+
+                        @if (startPage > 1)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" asp-action="@Model.Action" asp-all-route-data="Model.RouteValues" asp-route-page="1">1</a>
+                            </li>
+                            @if (startPage > 2)
+                            {
+                                <li class="page-item disabled">
+                                    <span class="page-link" aria-hidden="true">&hellip;</span>
+                                </li>
+                            }
+                        }
+
+                        @foreach (var pageNumber in pages)
+                        {
+                            <li class="page-item @(pageNumber == Model.PageNumber ? "active" : string.Empty)">
+                                @if (pageNumber == Model.PageNumber)
+                                {
+                                    <span class="page-link" aria-current="page">@pageNumber</span>
+                                }
+                                else
+                                {
+                                    <a class="page-link" asp-action="@Model.Action" asp-all-route-data="Model.RouteValues" asp-route-page="@pageNumber">@pageNumber</a>
+                                }
+                            </li>
+                        }
+
+                        @if (endPage < Model.TotalPages)
+                        {
+                            @if (endPage < Model.TotalPages - 1)
+                            {
+                                <li class="page-item disabled">
+                                    <span class="page-link" aria-hidden="true">&hellip;</span>
+                                </li>
+                            }
+                            <li class="page-item">
+                                <a class="page-link" asp-action="@Model.Action" asp-all-route-data="Model.RouteValues" asp-route-page="@Model.TotalPages">@Model.TotalPages</a>
+                            </li>
+                        }
+
+                        <li class="page-item @(Model.HasNextPage ? string.Empty : "disabled")">
+                            @if (Model.HasNextPage)
+                            {
+                                <a class="page-link pagination-nav-link" asp-action="@Model.Action" asp-all-route-data="Model.RouteValues" asp-route-page="@(Model.PageNumber + 1)" aria-label="Next page" title="Next page">
+                                    <span>Next</span>
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="page-link pagination-nav-link" aria-hidden="true">
+                                    <span>Next</span>
+                                    <i class="bi bi-chevron-right"></i>
+                                </span>
+                            }
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+}

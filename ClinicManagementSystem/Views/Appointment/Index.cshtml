@@ -1,8 +1,11 @@
-@model List<AppointmentListItemViewModel>
+@model PagedResult<AppointmentListItemViewModel>
 @{
     ViewData["Title"] = "Appointments";
+    var status = ViewData["Status"] as string;
+    var hasStatus = !string.IsNullOrWhiteSpace(status);
+    var pagination = PaginationViewModel.From(Model, "Index", new Dictionary<string, string?> { ["status"] = status }, "appointments");
 
-    string StatusBadgeClass(string status) => status switch
+    string StatusBadgeClass(string statusValue) => statusValue switch
     {
         "Completed" => "badge-completed",
         "Cancelled" => "badge-cancelled",
@@ -10,31 +13,49 @@
     };
 }
 
-<div class="page-header">
-    <div>
-        <div class="page-pretitle">Front Desk</div>
-        <h1 class="page-title">Appointments</h1>
-        <p class="page-subtitle">Schedule visits and link patients with doctors.</p>
-    </div>
-    <div class="page-actions">
-        <a asp-action="Create" class="btn btn-sm btn-primary">
-            <i class="bi bi-calendar-plus"></i>
-            New Appointment
-        </a>
-    </div>
-</div>
-
-<div class="card">
-    @if (Model.Count == 0)
-    {
-        <div class="empty-state">
-            <i class="bi bi-calendar-check"></i>
-            <div class="fw-semibold mb-1">No appointments yet</div>
-            <p class="mb-3">Schedule your first appointment to connect a patient with a doctor.</p>
+<div class="card module-hero mb-3">
+    <div class="card-body module-hero-body">
+        <div class="module-hero-visual">
+            <img src="~/images/appointment.svg" alt="Appointments illustration" class="module-hero-illustration" />
+        </div>
+        <div class="module-hero-content">
+            <div class="page-pretitle">Front Desk</div>
+            <h1 class="page-title">Appointments</h1>
+            <p class="page-subtitle">Schedule visits and link patients with doctors.</p>
+        </div>
+        <div class="module-hero-actions">
             <a asp-action="Create" class="btn btn-sm btn-primary">
                 <i class="bi bi-calendar-plus"></i>
                 New Appointment
             </a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    @if (Model.TotalCount == 0)
+    {
+        <div class="empty-state">
+            @if (hasStatus)
+            {
+                <i class="bi bi-funnel"></i>
+                <div class="fw-semibold mb-1">No matching appointments</div>
+                <p class="mb-3">No appointments match status "<strong>@status</strong>".</p>
+                <a asp-action="Index" asp-route-pageSize="@Model.PageSize" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-x-lg"></i>
+                    Clear Filter
+                </a>
+            }
+            else
+            {
+                <i class="bi bi-calendar-check"></i>
+                <div class="fw-semibold mb-1">No appointments yet</div>
+                <p class="mb-3">Schedule your first appointment to connect a patient with a doctor.</p>
+                <a asp-action="Create" class="btn btn-sm btn-primary">
+                    <i class="bi bi-calendar-plus"></i>
+                    New Appointment
+                </a>
+            }
         </div>
     }
     else
@@ -44,10 +65,22 @@
                 <i class="bi bi-calendar3"></i>
                 Schedule
             </span>
-            <span class="appointment-count">
-                <i class="bi bi-calendar-check"></i>
-                @Model.Count @(Model.Count == 1 ? "appointment" : "appointments")
-            </span>
+            <div class="list-toolbar-actions">
+                <form asp-action="Index" method="get" class="list-filter-form">
+                    <input type="hidden" name="pageSize" value="@Model.PageSize" />
+                    <select name="status" class="form-select form-select-sm" data-auto-submit="true" aria-label="Filter appointments by status">
+                        <option value="">All statuses</option>
+                        @foreach (var statusOption in AppointmentViewModel.Statuses)
+                        {
+                            <option value="@statusOption" selected="@(string.Equals(statusOption, status, StringComparison.OrdinalIgnoreCase))">@statusOption</option>
+                        }
+                    </select>
+                </form>
+                <span class="appointment-count">
+                    <i class="bi bi-calendar-check"></i>
+                    @Model.TotalCount @(Model.TotalCount == 1 ? "appointment" : "appointments")
+                </span>
+            </div>
         </div>
 
         <div class="table-responsive">
@@ -63,7 +96,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var appointment in Model)
+                    @foreach (var appointment in Model.Items)
                     {
                         var localDate = appointment.AppointmentDate.ToLocalTime();
                         var whenText = localDate.ToString("dd MMM yyyy 'at' hh:mm tt");
@@ -73,7 +106,7 @@
                                     <span class="appointment-when-icon"><i class="bi bi-calendar-event"></i></span>
                                     <div>
                                         <div class="appointment-date">@localDate.ToString("dd MMM yyyy")</div>
-                                        <div class="appointment-time">@localDate.ToString("hh:mm tt")</div>
+                                        <div class="appointment-time">@localDate.ToString("hh:mm tt") · @appointment.DurationMinutes min</div>
                                     </div>
                                 </div>
                             </td>
@@ -150,8 +183,10 @@
                         </tr>
                     }
                 </tbody>
-            </table>
+                </table>
         </div>
+
+        <partial name="_Pagination" model="pagination" />
     }
 </div>
 

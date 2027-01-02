@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ClinicManagementSystem.Models
+namespace ClinicManagementSystem.Models.ViewModels
 {
     public class AppointmentViewModel
     {
@@ -17,6 +17,22 @@ namespace ClinicManagementSystem.Models
         [Required(ErrorMessage = "Appointment date and time is required.")]
         [Display(Name = "Appointment Date")]
         public DateTime? AppointmentDate { get; set; }
+
+        [Range(15, 60, ErrorMessage = "Duration must be between 15 and 60 minutes.")]
+        [Display(Name = "Duration")]
+        public int DurationMinutes { get; set; } = DefaultDurationMinutes;
+
+        public const int DefaultDurationMinutes = 30;
+        public const int MaxDurationMinutes = 60;
+
+        public static readonly IReadOnlyList<int> DurationOptions = new[] { 15, 30, 45, 60 };
+
+        public static int NormalizeDuration(int? durationMinutes)
+        {
+            return durationMinutes is >= 15 and <= MaxDurationMinutes
+                ? durationMinutes.Value
+                : DefaultDurationMinutes;
+        }
 
         [Required(ErrorMessage = "Reason for visit is required.")]
         [StringLength(500, ErrorMessage = "Reason cannot exceed 500 characters.")]
@@ -36,6 +52,7 @@ namespace ClinicManagementSystem.Models
         public string DoctorName { get; set; } = string.Empty;
         public string DoctorSpecialization { get; set; } = string.Empty;
         public DateTime AppointmentDate { get; set; }
+        public int DurationMinutes { get; set; } = AppointmentViewModel.DefaultDurationMinutes;
         public string Reason { get; set; } = string.Empty;
         public string Status { get; set; } = "Scheduled";
     }
